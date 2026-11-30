@@ -1,0 +1,67 @@
+name: Driver layout (scripted placement + Freerouting)
+
+# Rebuilds the driver board from the schematic with hardware/driver/layout/*.py:
+# placement + hand-made power copper (locked) -> Freerouting for the signal nets -> zone fill -> DRC.
+# Like netlist.yml, the outputs (board file, DRC report, renders) are force-pushed to the separate
+# `ci-layout` branch for review; nothing is committed to the working branch by CI.
+on:
+  push:
+    branches: [drv-layout]
+    paths: ["hardware/driver/layout/*.py", ".github/workflows/driver-layout.yml"]
+  workflow_dispatch:
+    inputs:
+      passes: { description: "Freerouting max passes", default: "60" }
+
+permissions:
+  contents: write
+
+concurrency: { group: driver-layout, cancel-in-progress: true }
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    container: { image: "kicad/kicad:10.0-full", options: "--user root" }
+    env: { HOME: /root }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          apt-get update -qq && apt-get install -y -qq git curl librsvg2-bin >/dev/null
+          git config --system --add safe.directory '*'
+          mkdir -p /root/.config/kicad/10.0
+          cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table /root/.config/kicad/10.0/
+          curl -sSL -o /tmp/jre.tgz "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jre/hotspot/normal/eclipse"
+          mkdir -p /opt/jre && tar -xzf /tmp/jre.tgz -C /opt/jre --strip-components=1 && /opt/jre/bin/java -version
+          curl -sSL -o /tmp/freerouting.jar https://github.com/freerouting/freerouting/releases/download/v2.6.0/freerouting-2.6.0.jar
+          ls -la /tmp/freerouting.jar
+      - name: Netlist
+        run: kicad-cli sch export netlist --format kicadxml -o /tmp/driver.net.xml hardware/driver/smc_driver.kicad_sch
+      - name: Build + route
+        env: { FR_PASSES: "${{ github.event.inputs.passes || '60' }}", PATH: "/opt/jre/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" }
+        run: |
+          mkdir -p out
+          python3 hardware/driver/layout/pipeline.py /tmp/driver.net.xml hardware/driver/smc_driver.kicad_pcb /tmp/freerouting.jar out 2>&1 | grep -v -i "wxWidgets" | tail -200 | tee out/pipeline.log
+      - name: DRC
+        run: |
+          kicad-cli pcb drc --format json --severity-all --schematic-parity -o out/drc.json hardware/driver/smc_driver.kicad_pcb || true
+          kicad-cli pcb drc --format report --severity-all --schematic-parity -o out/drc.rpt hardware/driver/smc_driver.kicad_pcb || true
+          python3 -c "
+          import json, collections
+          d = json.load(open('out/drc.json')); v = d.get('violations', [])
+          print('DRC errors', sum(x['severity'] == 'error' for x in v), 'warnings', sum(x['severity'] == 'warning' for x in v), 'unconnected', len(d.get('unconnected_items', [])), 'parity', len(d.get('schematic_parity', [])))
+          [print(' ', k, n) for k, n in collections.Counter((x['severity'], x['type']) for x in v).most_common()]
+          "
+      - name: Renders
+        run: |
+          P=hardware/driver/smc_driver.kicad_pcb
+          for s in "F:F.Cu,F.Silkscreen,F.Fab,Edge.Cuts" "B:B.Cu,Edge.Cuts" "I1:In1.Cu,Edge.Cuts" "I2:In2.Cu,Edge.Cuts" "silk:F.Silkscreen,F.Fab,Edge.Cuts"; do
+            n=${s%%:*}; l=${s#*:}
+            kicad-cli pcb export svg --layers "$l" --exclude-drawing-sheet --page-size-mode 2 -o /tmp/$n.svg $P >/dev/null 2>&1 || true
+            rsvg-convert -w 1600 -b white /tmp/$n.svg -o out/render-$n.png || true
+          done
+      - name: Publish to ci-layout
+        run: |
+          cp hardware/driver/smc_driver.kicad_pcb out/
+          echo "${GITHUB_SHA}" > out/SOURCE_SHA
+          git config user.name "efebasol-ai" && git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan ci-layout && git rm -rq --cached . && git add -f out && git commit -qm "layout for ${GITHUB_SHA}" && git push -fq origin HEAD:ci-layout

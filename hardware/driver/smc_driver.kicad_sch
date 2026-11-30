@@ -11055,7 +11055,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal"
+		(property "Footprint" "Step Motor Controller:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal_Pin1Plus"
 			(at 21.59 35.56 0)
 			(hide yes)
 			(show_name no)
