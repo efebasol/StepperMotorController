@@ -73,7 +73,9 @@ class Ctx:
     def via(self, p, d, drill, net, lock=True):
         n = self.net(net) if isinstance(net, str) else net
         v = pcbnew.PCB_VIA(self.b)
-        v.SetPosition(self.V(*p)); v.SetWidth(self.MM(d)); v.SetDrill(self.MM(drill)); v.SetNet(n)
+        v.SetPosition(self.V(*p)); v.SetDrill(self.MM(drill)); v.SetNet(n)
+        try: v.SetWidth(self.MM(d))
+        except TypeError: v.SetWidth(pcbnew.F_Cu, self.MM(d))
         if hasattr(v, 'SetViaType'): v.SetViaType(pcbnew.VIATYPE_THROUGH)
         v.SetLocked(lock); self.b.Add(v)
         self.items.append(('circ', (p[0], p[1], d / 2), n.GetNetname()))
@@ -103,9 +105,11 @@ class Ctx:
 
     def keepout(self, cx, cy, r, n=24):
         z = pcbnew.ZONE(self.b)
-        z.SetLayerSet(pcbnew.LSET.AllCuMask())
+        try: z.SetLayerSet(pcbnew.LSET.AllCuMask())
+        except TypeError: z.SetLayerSet(pcbnew.LSET.AllCuMask(4))
         z.SetIsRuleArea(True)
-        z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowCopperPour(True)
+        z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True)
+        (z.SetDoNotAllowZoneFills if hasattr(z, 'SetDoNotAllowZoneFills') else z.SetDoNotAllowCopperPour)(True)
         z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
         ol = z.Outline(); ol.NewOutline()
         for i in range(n):

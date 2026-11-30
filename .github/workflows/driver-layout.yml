@@ -38,7 +38,9 @@ jobs:
         run: kicad-cli sch export netlist --format kicadxml -o /tmp/driver.net.xml hardware/driver/smc_driver.kicad_sch
       - name: Build + route
         env: { FR_PASSES: "${{ github.event.inputs.passes || '60' }}", PATH: "/opt/jre/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" }
+        shell: bash
         run: |
+          set -o pipefail
           mkdir -p out
           python3 hardware/driver/layout/pipeline.py /tmp/driver.net.xml hardware/driver/smc_driver.kicad_pcb /tmp/freerouting.jar out 2>&1 | grep -v -i "wxWidgets" | tail -200 | tee out/pipeline.log
       - name: DRC
