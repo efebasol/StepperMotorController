@@ -76,8 +76,8 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
 
 def power_keepouts(path, board):
     """Freerouting ignores the power net classes and with them their zones (planes): it routed a gate trace
-    across the BR_A rail. Every non-GND copper zone becomes a keepout for the routed nets."""
-    POWER = lambda n: n == '+VM' or '/MOT_' in n or n.endswith(('/BR_A', '/BR_B'))
+    across the BR_A rail. The two BR rails (F.Cu) become keepouts for the routed nets."""
+    POWER = lambda n: n.endswith(('/BR_A', '/BR_B'))      # the BR rails: the only power copper the router crossed
     s = open(path).read()
     kos = []
     for z in board.Zones():
@@ -85,7 +85,7 @@ def power_keepouts(path, board):
             continue
         o = z.Outline().Outline(0)
         pts = ' '.join(f'{o.CPoint(i).x / 1000:.0f} {-o.CPoint(i).y / 1000:.0f}' for i in range(o.PointCount()))
-        for lay in ('F.Cu', 'B.Cu'):
+        for lay in ('F.Cu',):
             if z.IsOnLayer(pcbnew.F_Cu if lay == 'F.Cu' else pcbnew.B_Cu):
                 kos.append(f'    (keepout "pwr_{len(kos)}" (polygon {lay} 0 {pts}))\n')
     k = s.index('    (rule')
@@ -111,11 +111,9 @@ def route(board, passes, tag):
         os.replace(ses, ses + '.' + tag)
 
 # 2) Freerouting: power, phase and GND copper is hand-made (zones + locked tracks) -> ignored.
-#    Second pass starts from the first result and finishes what is left.
 IGN = 'PWR_48V,MOTOR_PHASE,GND'
 n_locked = sum(1 for t in board.GetTracks() if t.IsLocked())
 route(board, int(os.environ.get('FR_PASSES', '40')), 'pass1')
-route(board, 60, 'pass2')
 
 # 3) import the session, keep the locked hand copper, add the outer GND fills, refill
 n_after = sum(1 for t in board.GetTracks() if t.IsLocked())
