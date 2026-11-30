@@ -81,10 +81,16 @@ def build(netlist, out, base=None):
         cut = min([i for i in (txt.find('\n\t(' + k) for k in ('net ', 'footprint', 'gr_', 'segment', 'via', 'arc', 'zone',
                                                              'embedded_fonts', 'generator ', 'group', 'dimension', 'image', 'text'))
                    if i > txt.find('(setup')] or [len(txt) - 2])
-        tmp = out + '.base.kicad_pcb'
+        # same base name next to a copy of the project file, so KiCad loads the net classes / rules with it
+        import tempfile, shutil
+        tdir = tempfile.mkdtemp()
+        stem = os.path.splitext(os.path.basename(base))[0]
+        tmp = os.path.join(tdir, stem + '.kicad_pcb')
         open(tmp, 'w').write(txt[:cut] + '\n\t(embedded_fonts no)\n)\n')
+        for ext in ('.kicad_pro', '.kicad_dru'):
+            src = os.path.splitext(base)[0] + ext
+            if os.path.exists(src): shutil.copy(src, os.path.join(tdir, stem + ext))
         board = pcbnew.LoadBoard(tmp)
-        os.remove(tmp)
     else:
         board = pcbnew.NewBoard(out)
         board.SetCopperLayerCount(4)
