@@ -44,10 +44,17 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
     out = []; dropped = 0
     for line in s.split('\n'):
         if '(wire (path' in line:
-            toks = line.split('(path', 1)[1].split(')', 1)[0].split()[2:]      # skip layer + width
-            pts = list(zip(map(float, toks[0::2]), map(float, toks[1::2])))
-            if any(inside(x, y) for x, y in pts):
-                dropped += 1; continue
+            head, rest = line.split('(path', 1)
+            body, tail = rest.split(')', 1)
+            toks = body.split()
+            lay, w, nums = toks[0], toks[1], toks[2:]
+            pts = list(zip(nums[0::2], nums[1::2]))
+            keep = [(x, y) for x, y in pts if not (abs(float(x) / 1000 - cx) <= 4.95 and abs(-float(y) / 1000 - cy) <= 4.95)]
+            if len(keep) != len(pts):
+                dropped += 1
+                if len(keep) < 2:
+                    continue        # stub entirely over the pads (GND into the EP) -> not needed by the router
+                line = head + '(path ' + lay + ' ' + w + '  ' + '  '.join(f'{x} {y}' for x, y in keep) + ')' + tail
         out.append(line)
     open(path, 'w').write('\n'.join(out))
     print(f'virtual fan-out: {len(fan)} U5 pins moved, {dropped} stub wires dropped from the DSN', flush=True)
@@ -70,6 +77,13 @@ n_locked = sum(1 for t in board.GetTracks() if t.IsLocked())
 pcbnew.ImportSpecctraSES(board, ses)
 n_after = sum(1 for t in board.GetTracks() if t.IsLocked())
 print(f'locked items before/after SES import: {n_locked}/{n_after}', flush=True)
+# GND is the L2 plane (+ placed vias) and power/phase/BR copper is hand-made: drop anything the router added there
+rm = 0
+for t in list(board.GetTracks()):
+    n = t.GetNetname()
+    if not t.IsLocked() and (n in ('GND', '+VM') or '/MOT_' in n or n.endswith(('/BR_A', '/BR_B'))):
+        board.Remove(t); rm += 1
+print('removed router copper on GND/power nets:', rm, flush=True)
 if n_after < n_locked:
     # SES import replaced the copper: put the hand-made items back (same net names, deterministic)
     keep = {'+VM', 'GND'} | {n for n in (board.GetNetsByName().keys()) if 'MOT_' in str(n) or 'BR_' in str(n)}

@@ -106,6 +106,13 @@ def build(netlist, out, base=None):
             for k in ('Datasheet', 'Description'):
                 if c['fields'].get(k):
                     fp.SetField(k, c['fields'][k])
+        fields = fp.GetFields() if hasattr(fp, 'GetFields') else [fp.Value()]   # KiCad 7 preview: no extra fields
+        for f in fields:
+            nm = f.GetName() if hasattr(f, 'GetName') else 'Value'
+            if f is None or nm == 'Reference':
+                continue
+            f.SetVisible(False) if nm != 'Value' else None
+            f.SetLayer(pcbnew.F_Fab)
         for pad in fp.Pads():
             n = pins.get((c['ref'], pad.GetNumber()))
             if n: pad.SetNet(get_net(board, n))
@@ -117,7 +124,7 @@ def build(netlist, out, base=None):
     for ref, (x, y) in HOLES.items():
         fp = add_fp(board, 'MountingHole', 'MountingHole_3.2mm_M3', ref, 'MountingHole_M3', (x, y), 0)
         fp.SetBoardOnly(True); fp.SetExcludedFromBOM(True); fp.SetExcludedFromPosFiles(True)
-        fp.Reference().SetVisible(False)
+        fp.Reference().SetVisible(False); fp.Value().SetLayer(pcbnew.F_Fab); fp.Value().SetVisible(False)
 
     outline(board)
     j1_polarity(board)

@@ -7,7 +7,7 @@ name: Driver layout (scripted placement + Freerouting)
 on:
   push:
     branches: [drv-layout]
-    paths: ["hardware/driver/layout/*.py", ".github/workflows/driver-layout.yml"]
+    paths: ["hardware/driver/layout/*.py", "hardware/driver/smc_driver.kicad_dru", "hardware/tools/*.py", ".github/workflows/driver-layout.yml"]
   workflow_dispatch:
     inputs:
       passes: { description: "Freerouting max passes", default: "60" }
@@ -61,6 +61,17 @@ jobs:
             kicad-cli pcb export svg --layers "$l" --exclude-drawing-sheet --page-size-mode 2 -o /tmp/$n.svg $P >/dev/null 2>&1 || true
             rsvg-convert -w 1600 -b white /tmp/$n.svg -o out/render-$n.png || true
           done
+      - name: Power board J1 terminal family (#80)
+        run: |
+          P=hardware/power/smc_power.kicad_pcb
+          if grep -q "MKDS-1,5-2-5.08" $P; then
+            python3 hardware/tools/swap_footprint.py $P J1 "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal" "WJ128V-5.0-2P" C8269 2>&1 | grep -v -i wxwidgets | tail -3
+          fi
+          kicad-cli pcb drc --format json --severity-all --schematic-parity -o out/power-drc.json $P >/dev/null || true
+          python3 -c "
+          import json; d=json.load(open('out/power-drc.json')); v=d['violations']
+          print('POWER DRC errors', sum(x['severity']=='error' for x in v), 'warnings', sum(x['severity']=='warning' for x in v), 'unconnected', len(d['unconnected_items']), 'parity', len(d['schematic_parity']))"
+          cp $P out/
       - name: Publish to ci-layout
         run: |
           cp hardware/driver/smc_driver.kicad_pcb hardware/driver/smc_driver.kicad_pro out/
