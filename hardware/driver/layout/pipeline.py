@@ -39,8 +39,19 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
     s = s[:i] + img2 + s[j:]
     k = s.index('    (padstack ')
     s = s[:k] + '    (padstack VFAN_U5\n      (shape (circle F.Cu 200))\n      (attach off)\n    )\n' + s[k:]
+    import math
     def inside(x, y):
         return abs(x / 1000 - cx) <= half and abs(-y / 1000 - cy) <= half
+    # keepout on F.Cu over the fan-out (the stubs are not in the DSN): polygon through the fan points,
+    # pulled 0.35 mm towards U5, so the router leaves every fan point outwards and never crosses a stub
+    pts = sorted(fan.values(), key=lambda p: math.atan2(p[1] - cy, p[0] - cx))
+    poly = []
+    for x, y in pts:
+        d = math.hypot(x - cx, y - cy); k = (d - 0.35) / d
+        poly.append((cx + (x - cx) * k, cy + (y - cy) * k))
+    ko = '    (keepout "u5_fanout" (polygon F.Cu 0 ' + ' '.join(f'{x * 1000:.0f} {-y * 1000:.0f}' for x, y in poly) + '))\n'
+    k2 = s.index('    (rule')
+    s = s[:k2] + ko + s[k2:]
     out = []; dropped = 0
     for line in s.split('\n'):
         if '(wire (path' in line and ')' in line.split('(path', 1)[1]:
@@ -50,11 +61,9 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
             lay, w, nums = toks[0], toks[1], toks[2:]
             pts = list(zip(nums[0::2], nums[1::2]))
             keep = [(x, y) for x, y in pts if not (abs(float(x) / 1000 - cx) <= 4.95 and abs(-float(y) / 1000 - cy) <= 4.95)]
-            if len(keep) != len(pts):
+            if any(inside(float(x), float(y)) for x, y in pts):
                 dropped += 1
-                if len(keep) < 2:
-                    continue        # stub entirely over the pads (GND into the EP) -> not needed by the router
-                line = head + '(path ' + lay + ' ' + w + '  ' + '  '.join(f'{x} {y}' for x, y in keep) + ')' + tail
+                continue            # stub: replaced by the keepout + the virtual pin at its fan point
         out.append(line)
     open(path, 'w').write('\n'.join(out))
     print(f'virtual fan-out: {len(fan)} U5 pins moved, {dropped} stub wires dropped from the DSN', flush=True)

@@ -22,16 +22,24 @@ new.SetReference(old.GetReference())
 new.SetValue(value or old.GetValue())
 new.SetPath(old.GetPath())
 new.SetSheetname(old.GetSheetname()); new.SetSheetfile(old.GetSheetfile())
+def field(fp, name):
+    for f in fp.GetFields():
+        if f.GetName() == name:
+            return f
+    return None
+
+
 for f in old.GetFields():
     n = f.GetName()
     if n in ('Reference', 'Value', 'Footprint'):
         continue
     new.SetField(n, f.GetText())
-    nf = new.GetFieldByName(n)
+    nf = field(new, n)
     if nf: nf.SetVisible(f.IsVisible()); nf.SetLayer(f.GetLayer())
 if lcsc:
     new.SetField('LCSC', lcsc)
-    if new.GetFieldByName('Description') and new.GetFieldByName('Description').GetText() == old.GetFieldByName('LCSC').GetText():
+    d, l = field(new, 'Description'), field(old, 'LCSC')
+    if d and l and d.GetText() == l.GetText():
         new.SetField('Description', lcsc)
 r_old, r_new = old.Reference(), new.Reference()
 r_new.SetPosition(r_old.GetPosition()); r_new.SetTextAngle(r_old.GetTextAngle()); r_new.SetVisible(r_old.IsVisible())
