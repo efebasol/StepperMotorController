@@ -250,6 +250,61 @@ def astar_ml(g, a, b, net, layers=('F', 'I2'), via_cost=12.0, limit=900000):
     return out, vias
 
 
+def clusters(board, net):
+    """Connected groups of one net's pads / tracks / vias (no zones on signal nets)."""
+    items = []
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p.GetNetname() == net:
+                bb = p.GetBoundingBox()
+                lay = 'F' if not p.IsOnLayer(pcbnew.B_Cu) or p.IsOnLayer(pcbnew.F_Cu) else 'B'
+                items.append(('pad', (mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom())),
+                              (mm(p.GetPosition().x), mm(p.GetPosition().y)), 'ALL' if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH else lay))
+    for t in board.GetTracks():
+        if t.GetNetname() != net: continue
+        if t.GetClass() == 'PCB_VIA':
+            q = (mm(t.GetPosition().x), mm(t.GetPosition().y)); items.append(('via', q, q, 'ALL'))
+        else:
+            lay = {pcbnew.F_Cu: 'F', pcbnew.In2_Cu: 'I2', pcbnew.B_Cu: 'B', pcbnew.In1_Cu: 'I1'}[t.GetLayer()]
+            items.append(('trk', ((mm(t.GetStart().x), mm(t.GetStart().y)), (mm(t.GetEnd().x), mm(t.GetEnd().y))), None, lay))
+    parent = list(range(len(items)))
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]; a = parent[a]
+        return a
+    def pts(it):
+        if it[0] == 'trk': return list(it[1])
+        return [it[2]]
+    def touches(a, b):
+        if a[3] != 'ALL' and b[3] != 'ALL' and a[3] != b[3]: return False
+        for it, other in ((a, b), (b, a)):
+            if it[0] == 'pad':
+                x0, y0, x1, y1 = it[1]
+                if any(x0 - 0.01 <= x <= x1 + 0.01 and y0 - 0.01 <= y <= y1 + 0.01 for x, y in pts(other)): return True
+        for p in pts(a):
+            for q in pts(b):
+                if math.hypot(p[0] - q[0], p[1] - q[1]) < 0.02: return True
+        return False
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            if touches(items[i], items[j]):
+                parent[find(i)] = find(j)
+    groups = {}
+    for i, it in enumerate(items):
+        groups.setdefault(find(i), []).append(it)
+    return list(groups.values())
+
+
+def endpoints(group):
+    out = []
+    for it in group:
+        if it[0] == 'trk':
+            out += [(p, it[3]) for p in it[1]]
+        else:
+            out.append((it[2], 'F' if it[3] in ('ALL', 'F') else it[3]))
+    return out
+
+
 def run(board, fan, V, MM, get_net, only=None):
     c = copper.Ctx(board, V, MM, get_net)
     g = Grid(board)
@@ -260,34 +315,35 @@ def run(board, fan, V, MM, get_net, only=None):
         for p in fp.Pads():
             pads_by_net.setdefault(p.GetNetname(), []).append(p)
     done, failed = [], []
-    for pin, fp_pt in sorted(fan.items()):
-        pad = [p for p in u5.Pads() if p.GetNumber() == str(pin)][0]
-        net = pad.GetNetname()
-        if net in ('+VM', 'GND') or not pads_by_net.get(net) or (only and not any(net.endswith(o) for o in only)):
-            continue
-        # already routed? a non-locked track ends at the fan point
-        hit = any(not t.IsLocked() and t.GetClass() == 'PCB_TRACK' and t.GetNetname() == net and
-                  min(math.hypot(mm(t.GetStart().x) - fp_pt[0], mm(t.GetStart().y) - fp_pt[1]),
-                      math.hypot(mm(t.GetEnd().x) - fp_pt[0], mm(t.GetEnd().y) - fp_pt[1])) < 0.05
-                  for t in board.GetTracks())
-        if hit:
-            continue
-        # target: nearest other pad of the net; a locked track may already reach it
-        tgt = min(pads_by_net[net], key=lambda p: math.hypot(mm(p.GetPosition().x) - fp_pt[0], mm(p.GetPosition().y) - fp_pt[1]))
-        tp = (mm(tgt.GetPosition().x), mm(tgt.GetPosition().y))
-        res = astar_ml(g, fp_pt, tp, net)
-        if not res:
-            failed.append(net.split('/')[-1]); continue
-        runs, vias = res
-        runs[0][1].insert(0, fp_pt); runs[-1][1].append(tp)   # join the grid path to the stub end / pad centre
-        for lay, pts in runs:
-            L = LAYERS[lay]
-            if len(pts) >= 2:
-                c.track(pts, TW, L, net, lock=False)
-                for a, b_ in zip(pts, pts[1:]): g.add(lay, 's', (a[0], a[1], b_[0], b_[1], TW / 2), net)
-        for v in vias:
-            c.via(v, VD, VDR, net, lock=False)
-            for kk in LAYERS: g.add(kk, 'c', (v[0], v[1], VD / 2), net)
-        done.append(net)
+    nets = sorted({p.GetNetname() for p in u5.Pads()} - {'GND', '+VM', ''})
+    for net in nets:
+        if only and not any(net.endswith(o) for o in only): continue
+        for _ in range(3):
+            gs = clusters(board, net)
+            if len(gs) < 2: break
+            # join the two closest groups, F.Cu end points only (pads, vias and F tracks)
+            best = None
+            for a in range(len(gs)):
+                for b_ in range(a + 1, len(gs)):
+                    for pa, la in endpoints(gs[a]):
+                        for pb, lb in endpoints(gs[b_]):
+                            if la != 'F' or lb != 'F': continue
+                            d = math.hypot(pa[0] - pb[0], pa[1] - pb[1])
+                            if best is None or d < best[0]: best = (d, pa, pb)
+            if best is None:
+                failed.append(net.split('/')[-1]); break
+            res = astar_ml(g, best[1], best[2], net, layers=('F', 'I2', 'B'))
+            if not res:
+                failed.append(net.split('/')[-1]); break
+            runs, vias = res
+            runs[0][1].insert(0, best[1]); runs[-1][1].append(best[2])
+            for lay, pts in runs:
+                if len(pts) >= 2:
+                    c.track(pts, TW, LAYERS[lay], net, lock=False)
+                    for a_, b2 in zip(pts, pts[1:]): g.add(lay, 's', (a_[0], a_[1], b2[0], b2[1], TW / 2), net)
+            for v in vias:
+                c.via(v, VD, VDR, net, lock=False)
+                for kk in LAYERS: g.add(kk, 'c', (v[0], v[1], VD / 2), net)
+            done.append(net.split('/')[-1])
     print('finish: routed', len(done), done, 'failed', failed, flush=True)
     return done, failed

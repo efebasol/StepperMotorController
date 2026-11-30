@@ -82,8 +82,8 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2, mode='fragment'):
 
 def power_keepouts(path, board):
     """Freerouting ignores the power net classes and with them their zones (planes): it routed a gate trace
-    across the BR_A rail. The two BR rails (F.Cu) become keepouts for the routed nets."""
-    POWER = lambda n: n.endswith(('/BR_A', '/BR_B'))      # the BR rails: the only power copper the router crossed
+    across the BR_A rail and the phase-node necks. The BR rails and phase zones (F.Cu) become keepouts."""
+    POWER = lambda n: n.endswith(('/BR_A', '/BR_B')) or '/MOT_' in n   # BR rails + phase nodes (narrow F.Cu necks)
     s = open(path).read()
     kos = []
     for z in board.Zones():
