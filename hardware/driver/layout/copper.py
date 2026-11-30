@@ -250,13 +250,15 @@ def u5_fanout(c):
         elif side == 2: fx, fy = x + Li, cy - (i - 5.5) * PITCHF
         else:           fx, fy = cx - (i - 5.5) * PITCHF_, y - Li
         if n == 4:                       # VSA (+VM): the stub itself runs to the VM via, so all of it is in the U5 exception
-            fx = 144.4
+            fx, fy = 144.0, 83.7
         if n in FAN_OVERRIDE:
             fx, fy = FAN_OVERRIDE[n]
         if n == 34:                      # VCP: fan point moved out to where its run to C27 starts
             fx, fy = 163.2, 81.9
-        if n in (3, 5):                  # 12VOUT / 5VOUT: stub straight onto the cap pad (next to the VSA via)
-            fx, fy = c.pxy('C21' if n == 3 else 'C25', 1)
+        if n == 3:                       # 12VOUT: stub bends up-left first, clear of the VSA via, then to C21
+            fx, fy = 146.0, 82.65
+        if n == 5:                       # 5VOUT: stub straight onto the cap pad (below the VSA via)
+            fx, fy = c.pxy('C25', 1)
         if n in (31, 32):                # CPO / CPI: stub straight onto the charge-pump cap C28
             fx, fy = c.pxy('C28', 2 if n == 31 else 1)
         # straight along the pad to just past its tip (still inside the courtyard), then diagonal to the fan point
@@ -346,6 +348,9 @@ def rs422(c):
 
 def u5_local(c, ends):
     """Short U5-side links next to the fan-out: VCP to C27, the VS_TMC row C27 - C19 - C36 - R42."""
+    c.track([ends[3], c.pxy('C21', 1)], 0.3, F, '/12VOUT')
+    vcc = ends[29]; p26 = c.pxy('C26', 1)                       # VCC: under the CPO stub, down to C26
+    c.track([vcc, (162.6, vcc[1] + 1.03), (162.6, p26[1] - 0.6), (163.2, p26[1]), p26], 0.3, F, 'Net-(U5-VCC)')
     vcp = ends[34]; p1 = c.pxy('C27', 1)
     c.track([vcp, (p1[0] - 0.6, p1[1]), p1], 0.3, F, '/BOOT_VCP')
     vs = ends[33]; a = c.pxy('C27', 2); b19 = c.pxy('C19', 1); b36 = c.pxy('C36', 1); r = c.pxy('R42', 1)
