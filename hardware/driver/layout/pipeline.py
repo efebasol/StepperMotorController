@@ -20,7 +20,7 @@ dsn = os.path.join(wd, 'driver.dsn'); ses = os.path.join(wd, 'driver.ses')
 pcbnew.ExportSpecctraDSN(board, dsn)
 
 
-def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
+def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2, mode='fragment'):
     """Freerouting sees the 0.5 mm-pitch U5 pads with 0.6 mm net-class clearances and cannot start from them.
     In the DSN only: move every routed U5 pin to the end of its (locked) fan-out stub and drop the stubs.
     The router then starts at the fan points; in KiCad the stubs join those points to the real pads."""
@@ -51,8 +51,9 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
         d = math.hypot(x - cx, y - cy); k = (d - 1.0) / d
         poly.append((cx + (x - cx) * k, cy + (y - cy) * k))
     ko = '    (keepout "u5_fanout" (polygon F.Cu 0 ' + ' '.join(f'{x * 1000:.0f} {-y * 1000:.0f}' for x, y in poly) + '))\n'
-    k2 = s.index('    (rule')
-    s = s[:k2] + ko + s[k2:]
+    if mode == 'fragment':
+        k2 = s.index('    (rule')
+        s = s[:k2] + ko + s[k2:]
     out = []; dropped = 0
     for line in s.split('\n'):
         if '(wire (path' in line and '(type fix)' in line and ')' in line.split('(path', 1)[1]:
@@ -63,6 +64,11 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
             pts = list(zip(nums[0::2], nums[1::2]))
             if any(inside(float(x), float(y)) for x, y in pts):
                 dropped += 1
+                if mode == 'full':           # 2nd pass: whole stub outside the pads stays, no fan keepout
+                    keep = [(a, b_) for a, b_ in pts if not (abs(float(a) / 1000 - cx) <= 4.95 and abs(-float(b_) / 1000 - cy) <= 4.95)]
+                    if len(keep) >= 2:
+                        out.append(f'{head}(path {lay} {w}  ' + '  '.join(f'{a} {b_}' for a, b_ in keep) + f'){tail}')
+                    continue
                 (tx, ty), (fx, fy) = [(float(a), float(b)) for a, b in pts[-2:]]
                 L = math.hypot(tx - fx, ty - fy)
                 if L > 0 and not inside(fx, fy):
@@ -93,9 +99,9 @@ def power_keepouts(path, board):
     print('power keepouts:', len(kos), flush=True)
 
 
-def route(board, passes, tag):
+def route(board, passes, tag, mode='fragment'):
     pcbnew.ExportSpecctraDSN(board, dsn)
-    virtual_fanout(dsn, copper.FAN)
+    virtual_fanout(dsn, copper.FAN, mode=mode)
     power_keepouts(dsn, board)
     cmd = ['java', '-jar', jar, '-de', dsn + '+' + pro + '+' + pcb, '-do', ses,
            '--gui.enabled=false', '--router.autorouter.ignore_net_classes=' + IGN,
@@ -114,6 +120,10 @@ def route(board, passes, tag):
 IGN = 'PWR_48V,MOTOR_PHASE,GND'
 n_locked = sum(1 for t in board.GetTracks() if t.IsLocked())
 route(board, int(os.environ.get('FR_PASSES', '40')), 'pass1')
+# 2nd pass from the 1st result: the full stubs (outside the pads) are obstacles instead of the fan keepout,
+# so the last connections can use the space around the fan line
+os.environ['FR_TIMEOUT'] = '900'
+route(board, 40, 'pass2', mode='full')
 
 # 3) import the session, keep the locked hand copper, add the outer GND fills, refill
 n_after = sum(1 for t in board.GetTracks() if t.IsLocked())
