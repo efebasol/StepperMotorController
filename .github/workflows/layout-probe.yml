@@ -1,0 +1,21 @@
+name: Layout probe (temporary)
+on:
+  push:
+    branches: [drv-layout]
+    paths: [".github/workflows/layout-probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    container: { image: "kicad/kicad:10.0-full", options: "--user root" }
+    steps:
+      - run: |
+          python3 -c "import pcbnew;print('pcbnew',pcbnew.Version()); print([n for n in ('ExportSpecctraDSN','ImportSpecctraSES','FootprintLoad','ZONE_FILLER','WriteDRCReport') if hasattr(pcbnew,n)])" || echo NO_PCBNEW
+          kicad-cli version; which java || echo nojava
+          ls /usr/share/kicad/footprints | head -3
+  fr:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release list --repo freerouting/freerouting --limit 8
+          java -version
