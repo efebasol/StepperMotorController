@@ -55,7 +55,7 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
     s = s[:k2] + ko + s[k2:]
     out = []; dropped = 0
     for line in s.split('\n'):
-        if '(wire (path' in line and ')' in line.split('(path', 1)[1]:
+        if '(wire (path' in line and '(type fix)' in line and ')' in line.split('(path', 1)[1]:
             head, rest = line.split('(path', 1)
             body, tail = rest.split(')', 1)
             toks = body.split()
@@ -74,21 +74,50 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
     print(f'virtual fan-out: {len(fan)} U5 pins moved, {dropped} stub wires dropped from the DSN', flush=True)
 
 
-virtual_fanout(dsn, copper.FAN)
+def power_keepouts(path, board):
+    """Freerouting ignores the power net classes and with them their zones (planes): it routed a gate trace
+    across the BR_A rail. Every non-GND copper zone becomes a keepout for the routed nets."""
+    POWER = lambda n: n == '+VM' or '/MOT_' in n or n.endswith(('/BR_A', '/BR_B'))
+    s = open(path).read()
+    kos = []
+    for z in board.Zones():
+        if z.GetIsRuleArea() or not POWER(z.GetNetname()):
+            continue
+        o = z.Outline().Outline(0)
+        pts = ' '.join(f'{o.CPoint(i).x / 1000:.0f} {-o.CPoint(i).y / 1000:.0f}' for i in range(o.PointCount()))
+        for lay in ('F.Cu', 'B.Cu'):
+            if z.IsOnLayer(pcbnew.F_Cu if lay == 'F.Cu' else pcbnew.B_Cu):
+                kos.append(f'    (keepout "pwr_{len(kos)}" (polygon {lay} 0 {pts}))\n')
+    k = s.index('    (rule')
+    open(path, 'w').write(s[:k] + ''.join(kos) + s[k:])
+    print('power keepouts:', len(kos), flush=True)
 
-# 2) Freerouting: power, phase and GND copper is hand-made (zones + locked tracks) -> ignored
+
+def route(board, passes, tag):
+    pcbnew.ExportSpecctraDSN(board, dsn)
+    virtual_fanout(dsn, copper.FAN)
+    power_keepouts(dsn, board)
+    cmd = ['java', '-jar', jar, '-de', dsn + '+' + pro + '+' + pcb, '-do', ses,
+           '--gui.enabled=false', '--router.autorouter.ignore_net_classes=' + IGN,
+           '--router.max_passes=' + str(passes), '--router.max_threads=4']
+    print(tag, ' '.join(cmd), flush=True)
+    try:
+        r = subprocess.run(cmd, cwd=wd, timeout=int(os.environ.get('FR_TIMEOUT', '1200')))
+        print('freerouting exit', r.returncode, flush=True)
+    except subprocess.TimeoutExpired:
+        print('freerouting timeout', flush=True)
+    if os.path.exists(ses):
+        pcbnew.ImportSpecctraSES(board, ses)
+        os.replace(ses, ses + '.' + tag)
+
+# 2) Freerouting: power, phase and GND copper is hand-made (zones + locked tracks) -> ignored.
+#    Second pass starts from the first result and finishes what is left.
 IGN = 'PWR_48V,MOTOR_PHASE,GND'
-cmd = ['java', '-jar', jar, '-de', dsn + '+' + pro + '+' + pcb, '-do', ses,
-       '--gui.enabled=false', '--router.autorouter.ignore_net_classes=' + IGN,
-       '--router.max_passes=' + os.environ.get('FR_PASSES', '60'),
-       '--router.max_threads=4']
-print(' '.join(cmd), flush=True)
-r = subprocess.run(cmd, cwd=wd, timeout=int(os.environ.get('FR_TIMEOUT', '1800')))
-print('freerouting exit', r.returncode, flush=True)
+n_locked = sum(1 for t in board.GetTracks() if t.IsLocked())
+route(board, int(os.environ.get('FR_PASSES', '40')), 'pass1')
+route(board, 60, 'pass2')
 
 # 3) import the session, keep the locked hand copper, add the outer GND fills, refill
-n_locked = sum(1 for t in board.GetTracks() if t.IsLocked())
-pcbnew.ImportSpecctraSES(board, ses)
 n_after = sum(1 for t in board.GetTracks() if t.IsLocked())
 print(f'locked items before/after SES import: {n_locked}/{n_after}', flush=True)
 # GND is the L2 plane (+ placed vias) and power/phase/BR copper is hand-made: drop anything the router added there
@@ -106,7 +135,7 @@ if n_after < n_locked:
             board.Remove(t)
     c = copper.Ctx(board, build.V, build.MM, build.get_net)
     copper.thermal_vias(c); copper.phase_caps(c)
-    ends = copper.u5_fanout(c); copper.kelvin(c); copper.vm_taps(c, ends); copper.rs422(c); copper.gnd_vias(c)
+    ends = copper.u5_fanout(c); copper.kelvin(c); copper.vm_taps(c, ends); copper.u5_local(c, ends); copper.rs422(c); copper.gnd_vias(c)
 c = copper.Ctx(board, build.V, build.MM, build.get_net)
 copper.outer_gnd_fills(c)
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())

@@ -67,12 +67,12 @@ P.update({
     "C38": (144.6, 93.2, 90),    # SRBH-SRBL
     "R13": (139.2, 97.6, 0),     # 5VOUT -> VCC
     # right: charge pump, VS filter + VM tap, VCC, ENCN, DRV_ENN / DIAG pull-ups
-    "C28": (164.2, 84.9, 270),   # CPI (pad 1, top) - CPO
-    "C27": (166.7, 81.7, 270),   # VCP (pad 1, top) - VS
-    "R42": (169.8, 78.3, 0),     # VS_TMC (pad 1) <- VM (pad 2)
+    "C28": (164.2, 85.4, 270),   # CPI (pad 1, top) - CPO
+    "C27": (166.7, 81.1, 90),   # VCP (pad 1, top) - VS
+    "R42": (169.8, 77.9, 0),     # VS_TMC (pad 1) <- VM (pad 2)
     "C19": (169.2, 82.6, 270),   # VS_TMC 100n/100V
     "C36": (172.0, 82.6, 270),   # VS_TMC 220n/100V
-    "C26": (164.6, 89.4, 270),   # VCC (pin 29)
+    "C26": (164.6, 90.2, 270),   # VCC (pin 29)
     "R62": (163.6, 93.4, 180),   # ENCN -> GND
     "R53": (167.8, 88.6, 0),     # DRV_ENN pull-up
     "R55": (167.8, 90.6, 0),     # DIAG1 pull-up

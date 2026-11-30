@@ -246,6 +246,10 @@ def u5_fanout(c):
         else:           fx, fy = cx - (i - 5.5) * PITCHF, y - Li
         if n == 4:                       # VSA (+VM): the stub itself runs to the VM via, so all of it is in the U5 exception
             fx = 144.4
+        if n == 34:                      # VCP: fan point moved out to where its horizontal run to C27 starts
+            fx, fy = 162.6, 82.4
+        if n in (3, 5):                  # 12VOUT / 5VOUT: stub straight onto the cap pad (next to the VSA via)
+            fx, fy = c.pxy('C21' if n == 3 else 'C25', 1)
         # straight along the pad to just past its tip (still inside the courtyard), then diagonal to the fan point
         ux, uy = [(-1, 0), (0, 1), (1, 0), (0, -1)][side]
         tx, ty = cx + ux * 5.05 if ux else x, cy + uy * 5.05 if uy else y
@@ -304,6 +308,14 @@ def rs422(c):
     c.track([(174.0, 115.4), (173.7, 115.1), (173.7, 109.3), (174.5, 108.0)], W, F, N)
     c.track([(174.5, 108.0), c.pxy('R61', 1)], W, F, N)                                     # bias B- -> GND
     c.track([(174.5, 108.0), (173.7, 107.5), (173.7, 103.9), (174.18, 103.42)], W, F, N)
+
+
+def u5_local(c, ends):
+    """Short U5-side links the router cannot squeeze in next to the fan-out."""
+    vcp = ends[34]; p1 = c.pxy('C27', 1)
+    c.track([vcp, (p1[0] - 0.5, vcp[1]), p1], 0.3, F, '/BOOT_VCP')
+    a = c.pxy('C27', 2); b_ = c.pxy('C19', 1)
+    c.track([a, (b_[0] - 0.9, a[1]), b_], 0.3, F, '/VS_TMC')
 
 
 def vm_taps(c, ends):
@@ -417,6 +429,7 @@ def run(board, V, MM, get_net, stage='pre'):
     ends = u5_fanout(c)
     kelvin(c)
     vm_taps(c, ends)
+    u5_local(c, ends)
     rs422(c)
     gnd_vias(c)
     if stage == 'final':
