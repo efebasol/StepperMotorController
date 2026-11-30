@@ -43,7 +43,7 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
         return abs(x / 1000 - cx) <= half and abs(-y / 1000 - cy) <= half
     out = []; dropped = 0
     for line in s.split('\n'):
-        if '(wire (path' in line:
+        if '(wire (path' in line and ')' in line.split('(path', 1)[1]:
             head, rest = line.split('(path', 1)
             body, tail = rest.split(')', 1)
             toks = body.split()
