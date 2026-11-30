@@ -180,7 +180,7 @@ def astar(g, k, a, b, net):
     return pts
 
 
-def astar_ml(g, a, b, net, layers=('F', 'I2'), via_cost=12.0, limit=900000):
+def astar_ml(g, a, b, net, layers=('F', 'I2'), via_cost=8.0, limit=3000000):
     """A* over (cell, layer): 8-direction moves inside a layer, via moves where a via fits."""
     def cell(p): return (int(round((p[0] - X0) / G)), int(round((p[1] - Y0) / G)))
     def pos(c): return (X0 + c[0] * G, Y0 + c[1] * G)
@@ -340,6 +340,12 @@ def run(board, fan, V, MM, get_net, only=None):
             if best is None:
                 failed.append(net.split('/')[-1]); break
             res = astar_ml(g, best[1], best[2], net, layers=('F', 'I2', 'B'))
+            if not res:                                   # try from the other end
+                res = astar_ml(g, best[2], best[1], net, layers=('F', 'I2', 'B'))
+                if res:
+                    runs, vias = res
+                    res = ([(l, p[::-1]) for l, p in runs[::-1]], vias[::-1])
+                    best = (best[0], best[1], best[2])
             if not res:
                 failed.append(net.split('/')[-1]); break
             runs, vias = res
