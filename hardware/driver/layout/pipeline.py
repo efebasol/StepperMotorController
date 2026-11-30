@@ -143,6 +143,34 @@ if n_after < n_locked:
 # connections the router left open at the U5 fan-out: via -> L3 (A*) -> via (finish.py, DRC-clean by construction)
 import finish
 finish.run(board, copper.FAN, build.V, build.MM, build.get_net)
+
+
+def cleanup(board):
+    # router leftovers: zero-length segments and unlocked track ends that touch nothing of their net
+    removed = 0
+    while True:
+        tracks = [t for t in board.GetTracks()]
+        ends = {}
+        for t in tracks:
+            pts = [t.GetPosition()] if t.GetClass() == 'PCB_VIA' else [t.GetStart(), t.GetEnd()]
+            for q in pts:
+                ends.setdefault((t.GetNetname(), round(q.x / 1e4), round(q.y / 1e4)), []).append(t)
+        pads = [(p.GetNetname(), p) for fp in board.GetFootprints() for p in fp.Pads()]
+        def anchored(t, q):
+            if len([x for x in ends.get((t.GetNetname(), round(q.x / 1e4), round(q.y / 1e4)), []) if x is not t]) > 0:
+                return True
+            return any(n == t.GetNetname() and p.HitTest(q) for n, p in pads)
+        bad = []
+        for t in tracks:
+            if t.IsLocked() or t.GetClass() == 'PCB_VIA': continue
+            if t.GetLength() < 5e3 or not (anchored(t, t.GetStart()) and anchored(t, t.GetEnd())):
+                bad.append(t)
+        if not bad: break
+        for t in bad: board.Remove(t); removed += 1
+    print('cleanup: removed', removed, 'dangling / zero-length router tracks', flush=True)
+
+
+cleanup(board)
 c = copper.Ctx(board, build.V, build.MM, build.get_net)
 copper.outer_gnd_fills(c)
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
