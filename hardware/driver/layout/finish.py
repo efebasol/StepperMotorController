@@ -266,7 +266,7 @@ def clusters(board, net):
             q = (mm(t.GetPosition().x), mm(t.GetPosition().y)); items.append(('via', q, q, 'ALL'))
         else:
             lay = {pcbnew.F_Cu: 'F', pcbnew.In2_Cu: 'I2', pcbnew.B_Cu: 'B', pcbnew.In1_Cu: 'I1'}[t.GetLayer()]
-            items.append(('trk', ((mm(t.GetStart().x), mm(t.GetStart().y)), (mm(t.GetEnd().x), mm(t.GetEnd().y))), None, lay))
+            items.append(('trk', ((mm(t.GetStart().x), mm(t.GetStart().y)), (mm(t.GetEnd().x), mm(t.GetEnd().y))), mm(t.GetWidth()) / 2, lay))
     parent = list(range(len(items)))
     def find(a):
         while parent[a] != a:
@@ -284,6 +284,10 @@ def clusters(board, net):
         for p in pts(a):
             for q in pts(b):
                 if math.hypot(p[0] - q[0], p[1] - q[1]) < 0.02: return True
+        for it, other in ((a, b), (b, a)):           # T-junction: an end on the other track
+            if it[0] == 'trk' and other[0] in ('trk', 'via'):
+                (x1, y1), (x2, y2) = it[1]
+                if any(copper.seg_dist(x, y, x1, y1, x2, y2) < it[2] for x, y in pts(other)): return True
         return False
     for i in range(len(items)):
         for j in range(i + 1, len(items)):
@@ -315,7 +319,8 @@ def run(board, fan, V, MM, get_net, only=None):
         for p in fp.Pads():
             pads_by_net.setdefault(p.GetNetname(), []).append(p)
     done, failed = [], []
-    nets = sorted({p.GetNetname() for p in u5.Pads()} - {'GND', '+VM', ''})
+    nets = sorted({p.GetNetname() for fp in board.GetFootprints() for p in fp.Pads()} - {'GND', '+VM', ''})
+    nets = [n for n in nets if copper.netclass(n) not in ('PWR_48V', 'MOTOR_PHASE', 'GND') and not n.startswith('unconnected')]
     for net in nets:
         if only and not any(net.endswith(o) for o in only): continue
         for _ in range(3):

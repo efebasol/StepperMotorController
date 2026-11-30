@@ -141,8 +141,6 @@ if n_after < n_locked:
     copper.thermal_vias(c); copper.phase_caps(c)
     ends = copper.u5_fanout(c); copper.kelvin(c); copper.vm_taps(c, ends); copper.u5_local(c, ends); copper.rs422(c); copper.gnd_vias(c)
 # connections the router left open at the U5 fan-out: via -> L3 (A*) -> via (finish.py, DRC-clean by construction)
-import finish
-finish.run(board, copper.FAN, build.V, build.MM, build.get_net)
 
 
 def cleanup(board):
@@ -159,7 +157,16 @@ def cleanup(board):
         def anchored(t, q):
             if len([x for x in ends.get((t.GetNetname(), round(q.x / 1e4), round(q.y / 1e4)), []) if x is not t]) > 0:
                 return True
-            return any(n == t.GetNetname() and p.HitTest(q) for n, p in pads)
+            if any(n == t.GetNetname() and p.HitTest(q) for n, p in pads):
+                return True
+            # T-junction: the end lies on another track of the net
+            for o in tracks:
+                if o is t or o.GetNetname() != t.GetNetname() or o.GetClass() == 'PCB_VIA' or o.GetLayer() != t.GetLayer():
+                    continue
+                if copper.seg_dist(q.x / 1e6, q.y / 1e6, o.GetStart().x / 1e6, o.GetStart().y / 1e6,
+                                   o.GetEnd().x / 1e6, o.GetEnd().y / 1e6) < o.GetWidth() / 2e6:
+                    return True
+            return False
         bad = []
         for t in tracks:
             if t.IsLocked() or t.GetClass() == 'PCB_VIA': continue
@@ -171,6 +178,9 @@ def cleanup(board):
 
 
 cleanup(board)
+# connections still open (router gave up, or cleanup cut a leftover): via -> L3 (A*) -> via, DRC-clean by construction
+import finish
+finish.run(board, copper.FAN, build.V, build.MM, build.get_net)
 c = copper.Ctx(board, build.V, build.MM, build.get_net)
 copper.outer_gnd_fills(c)
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
