@@ -30,7 +30,7 @@ jobs:
           git config --system --add safe.directory '*'
           mkdir -p /root/.config/kicad/10.0
           cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table /root/.config/kicad/10.0/
-          curl -sSL -o /tmp/jre.tgz "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jre/hotspot/normal/eclipse"
+          curl -sSL -o /tmp/jre.tgz "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jre/hotspot/normal/eclipse"
           mkdir -p /opt/jre && tar -xzf /tmp/jre.tgz -C /opt/jre --strip-components=1 && /opt/jre/bin/java -version
           curl -sSL -o /tmp/freerouting.jar https://github.com/freerouting/freerouting/releases/download/v2.6.0/freerouting-2.6.0.jar
           ls -la /tmp/freerouting.jar
@@ -63,7 +63,7 @@ jobs:
           done
       - name: Publish to ci-layout
         run: |
-          cp hardware/driver/smc_driver.kicad_pcb out/
+          cp hardware/driver/smc_driver.kicad_pcb hardware/driver/smc_driver.kicad_pro out/
           echo "${GITHUB_SHA}" > out/SOURCE_SHA
           git config user.name "efebasol-ai" && git config user.email "bot@users.noreply.github.com"
-          git checkout --orphan ci-layout && git rm -rq --cached . && git add -f out && git commit -qm "layout for ${GITHUB_SHA}" && git push -fq origin HEAD:ci-layout
+          git checkout -f --orphan ci-layout && git rm -rqf --cached . && git add -f out && git commit -qm "layout for ${GITHUB_SHA}" && git push -fq origin HEAD:ci-layout
