@@ -43,8 +43,11 @@ def read_netlist(path):
                           ts=c.findtext('tstamps').split()[0]))
     pins = {}
     for n in root.find('nets'):
+        name = n.get('name')
+        if name.startswith(('Net-(', 'unconnected-(')):
+            name = name.replace('/', '{slash}')     # KiCad escapes '/' inside pin-derived net names
         for node in n:
-            pins[(node.get('ref'), node.get('pin'))] = n.get('name')
+            pins[(node.get('ref'), node.get('pin'))] = name
     return comps, pins
 
 
@@ -94,7 +97,7 @@ def build(netlist, out, base=None):
             fp.SetSheetname(c['props'].get('Sheetname', ''))
             fp.SetSheetfile(c['props'].get('Sheetfile', ''))
         for k, v in c['fields'].items():
-            if k in ('Footprint', 'Datasheet', 'Description', 'Reference', 'Value') or not v:
+            if k in ('Footprint', 'Datasheet', 'Description', 'Reference', 'Value'):
                 continue
             fp.SetField(k, v) if hasattr(fp, 'SetField') else None
             f = fp.GetFieldByName(k) if hasattr(fp, 'GetFieldByName') else None
@@ -120,6 +123,8 @@ def build(netlist, out, base=None):
     j1_polarity(board)
     import copper
     copper.run(board, V, MM, get_net)
+    import silk
+    silk.run(board, place)
     board.Save(out)
     return board
 

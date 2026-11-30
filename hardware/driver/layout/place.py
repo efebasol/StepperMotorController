@@ -46,10 +46,10 @@ for k, X in COLS.items():
 
 P.update({
     # ---- power entry / output
-    "J1": (118.0, 33.65, 0),     # XT30PW-M, plug from the top edge; pad1 VM (118), pad2 GND (113)
+    "J1": (118.0, 34.45, 0),     # XT30PW-M, plug from the top edge; pad1 VM (118), pad2 GND (113)
     "C46": (108.5, 48.5, 270),   # 470u/100V: + (108.5,48.5), - (108.5,56)
     "D1": (108.5, 39.8, 180),    # SMBJ51A K=VM (right), A=GND (left)
-    "C20": (122.0, 37.6, 0),     # 100n VM->GND at the input
+    "C20": (123.2, 38.4, 0),     # 100n VM->GND at the input
     "J5": (161.5, J5_Y, 180),    # motor terminal, wires leave over the top edge
     # ---- shunts (22 mR 2512) under the BR rails
     "R32": (139.0, 71.2, 0),     # BR_B (pad1, left) -> GND (pad2)
@@ -57,7 +57,7 @@ P.update({
     # ---- TMC5160 (fan-out stubs end 3 mm out: x 146.84 / 161.16, y 78.84 / 93.16)
     "U5": (U5_POS[0], U5_POS[1], 0),
     # left: 12VOUT / 5VOUT caps either side of the VSA tap, sense filters below (Kelvin pads face left)
-    "C21": (142.6, 81.0, 180),   # 12VOUT (pad 1 right)
+    "C21": (142.0, 81.6, 180),   # 12VOUT (pad 1 right)
     "C25": (142.6, 85.5, 180),   # 5VOUT  (pad 1 right)
     "R38": (141.6, 86.0 + 2.2, 180),   # GND Kelvin (A) -> SRAL
     "R37": (141.6, 88.0 + 2.2, 180),   # BR_A Kelvin    -> SRAH
@@ -67,12 +67,12 @@ P.update({
     "C38": (144.6, 93.2, 90),    # SRBH-SRBL
     "R13": (139.2, 97.6, 0),     # 5VOUT -> VCC
     # right: charge pump, VS filter + VM tap, VCC, ENCN, DRV_ENN / DIAG pull-ups
-    "C28": (163.4, 84.9, 270),   # CPI (pad 1, top) - CPO
-    "C27": (165.9, 81.6, 270),   # VCP (pad 1, top) - VS
+    "C28": (164.2, 84.9, 270),   # CPI (pad 1, top) - CPO
+    "C27": (166.4, 81.4, 270),   # VCP (pad 1, top) - VS
     "R42": (168.4, 78.2, 0),     # VS_TMC (pad 1) <- VM (pad 2)
-    "C19": (168.4, 82.4, 270),   # VS_TMC 100n/100V
-    "C36": (171.2, 82.4, 270),   # VS_TMC 220n/100V
-    "C26": (163.4, 89.4, 270),   # VCC (pin 29)
+    "C19": (168.9, 82.6, 270),   # VS_TMC 100n/100V
+    "C36": (171.7, 82.6, 270),   # VS_TMC 220n/100V
+    "C26": (164.6, 89.4, 270),   # VCC (pin 29)
     "R62": (163.6, 93.4, 180),   # ENCN -> GND
     "R53": (167.8, 88.6, 0),     # DRV_ENN pull-up
     "R55": (167.8, 90.6, 0),     # DIAG1 pull-up
@@ -98,21 +98,21 @@ P.update({
     "R49": (129.8, 112.6, 180),
     "R50": (129.8, 116.0, 180),
     # ---- J4 power-board link (left edge) + FLT pull-up / VBUS series
-    "J4": (104.0, 102.0, 90),
-    "R1": (110.6, 92.0, 0),
-    "R2": (110.6, 94.6, 0),
+    "J4": (105.0, 102.0, 90),
+    "R1": (113.0, 92.0, 0),
+    "R2": (113.0, 94.6, 0),
     # ---- encoder: J9 + IC2 + termination + fail-safe bias (bottom right)
-    "J9": (164.0, 116.2, 0),
-    "IC2": (172.0, 104.5, 90),
-    "C29": (165.0, 100.6, 90),
-    "R18": (168.2, 110.4, 0),
-    "R19": (174.6, 110.4, 0),
-    "R58": (163.0, 104.8, 90),
-    "R60": (165.2, 104.8, 90),
-    "R59": (179.2, 104.8, 90),
-    "R61": (181.4, 104.8, 90),
+    "J9": (164.0, 115.4, 0),
+    "IC2": (171.0, 100.0, 90),
+    "C29": (163.2, 97.0, 90),
+    "R18": (167.2, 108.0, 180),
+    "R19": (173.5, 108.0, 180),
+    "R58": (163.4, 111.3, 180),
+    "R60": (163.4, 108.0, 180),
+    "R59": (170.25, 110.3, 90),
+    "R61": (177.3, 108.0, 0),
     # ---- brake block (right edge)
-    "J8": (195.0, 96.0, 90),     # pin1 +24V (y 96), pin2 BRAKE_LS (y 91); wire entry faces the right edge
+    "J8": (194.4, 96.0, 90),     # pin1 +24V (y 96), pin2 BRAKE_LS (y 91); wire entry faces the right edge
     "J2": (185.0, 108.0, 0),     # +24V in from the power board
     "Q10": (186.2, 94.0, 0),
     "D3": (183.2, 88.0, 180),    # K (BRAKE_LS) right, A (GND) left

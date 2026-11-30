@@ -19,6 +19,42 @@ board = pcbnew.LoadBoard(pcb)          # reload so the project's net classes are
 dsn = os.path.join(wd, 'driver.dsn'); ses = os.path.join(wd, 'driver.ses')
 pcbnew.ExportSpecctraDSN(board, dsn)
 
+
+def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
+    """Freerouting sees the 0.5 mm-pitch U5 pads with 0.6 mm net-class clearances and cannot start from them.
+    In the DSN only: move every routed U5 pin to the end of its (locked) fan-out stub and drop the stubs.
+    The router then starts at the fan points; in KiCad the stubs join those points to the real pads."""
+    import re
+    s = open(path).read()
+    i = s.index('(image "Package_QFP:TQFP-48')
+    j = s.index('\n    )', i)
+    img = s[i:j]
+    def pin(m):
+        n = int(m.group(2))
+        if n not in fan:
+            return m.group(0)
+        fx, fy = fan[n]
+        return f'(pin VFAN_U5 {n} {(fx - cx) * 1000:.1f} {-(fy - cy) * 1000:.1f})'
+    img2 = re.sub(r'\(pin (\S+) (\d+) (-?[\d.]+) (-?[\d.]+)\)', pin, img)
+    s = s[:i] + img2 + s[j:]
+    k = s.index('    (padstack ')
+    s = s[:k] + '    (padstack VFAN_U5\n      (shape (circle F.Cu 200))\n      (attach off)\n    )\n' + s[k:]
+    def inside(x, y):
+        return abs(x / 1000 - cx) <= half and abs(-y / 1000 - cy) <= half
+    out = []; dropped = 0
+    for line in s.split('\n'):
+        if '(wire (path' in line:
+            toks = line.split('(path', 1)[1].split(')', 1)[0].split()[2:]      # skip layer + width
+            pts = list(zip(map(float, toks[0::2]), map(float, toks[1::2])))
+            if any(inside(x, y) for x, y in pts):
+                dropped += 1; continue
+        out.append(line)
+    open(path, 'w').write('\n'.join(out))
+    print(f'virtual fan-out: {len(fan)} U5 pins moved, {dropped} stub wires dropped from the DSN', flush=True)
+
+
+virtual_fanout(dsn, copper.FAN)
+
 # 2) Freerouting: power, phase and GND copper is hand-made (zones + locked tracks) -> ignored
 IGN = 'PWR_48V,MOTOR_PHASE,GND'
 cmd = ['java', '-jar', jar, '-de', dsn + '+' + pro + '+' + pcb, '-do', ses,
@@ -42,7 +78,7 @@ if n_after < n_locked:
             board.Remove(t)
     c = copper.Ctx(board, build.V, build.MM, build.get_net)
     copper.thermal_vias(c); copper.phase_caps(c)
-    ends = copper.u5_fanout(c); copper.kelvin(c); copper.vm_taps(c, ends); copper.gnd_vias(c)
+    ends = copper.u5_fanout(c); copper.kelvin(c); copper.vm_taps(c, ends); copper.rs422(c); copper.gnd_vias(c)
 c = copper.Ctx(board, build.V, build.MM, build.get_net)
 copper.outer_gnd_fills(c)
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())

@@ -93,7 +93,8 @@ class Ctx:
         for x, y in pts: ol.Append(self.MM(x), self.MM(y))
         (z.SetAssignedPriority if hasattr(z, 'SetAssignedPriority') else z.SetPriority)(prio)
         z.SetMinThickness(self.MM(min_w))
-        if full: z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+        if full == 'none': z.SetPadConnection(pcbnew.ZONE_CONNECTION_NONE)
+        elif full: z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
         else:
             z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
             z.SetThermalReliefGap(self.MM(0.4)); z.SetThermalReliefSpokeWidth(self.MM(0.5))
@@ -158,7 +159,7 @@ BAND = {
 def power_zones(c):
     X0 = 104.0
     # --- VM: F.Cu rail + J1 entry + D1/C46 + every HS tab (prio 2) ---------------------------
-    vm = [(115.6, 31.3), (121.0, 31.3), (121.0, 35.9), (193.2, 35.9), (193.2, 44.0), (186.6, 44.0), (186.6, 47.7),
+    vm = [(115.6, 32.1), (121.0, 32.1), (121.0, 35.9), (193.2, 35.9), (193.2, 44.0), (186.6, 44.0), (186.6, 47.7),
           (113.6, 47.7), (113.6, 51.0), (104.2, 51.0), (104.2, 37.6), (115.6, 37.6)]
     c.zone(vm, F, '+VM', 2, 'VM_F')
     # --- VM on B.Cu under the rail and the HS tabs (thermal copper on L4); bands cut through it
@@ -199,6 +200,12 @@ def thermal_vias(c):
     # rail stitching F<->B (VM)
     for x in (110.0, 106.2, 117.0, 124.0):
         c.via((x, 46.4 if x > 112 else 49.8), 0.8, 0.4, '+VM')
+    # TMC5160 exposed pad: 3x3 GND vias 0.6/0.3 (the library ThermalVias variant uses 0.2 mm drills,
+    # below the board's 0.3 mm minimum)
+    ux, uy = PL.U5_POS
+    for dx in (-1.5, 0.0, 1.5):
+        for dy in (-1.5, 0.0, 1.5):
+            c.via((ux + dx, uy + dy), 0.6, 0.3, 'GND')
     # shunt GND ends: via row on the outer side of pad 2
     for sh in ('R32', 'R39'):
         x, y = c.pxy(sh, 2)
@@ -208,6 +215,9 @@ def thermal_vias(c):
 
 
 # --------------------------------------------------------------------------------------------
+FAN = {}   # U5 pin number -> fan point (x, y); filled by u5_fanout, used by pipeline.py for the DSN
+
+
 def u5_fanout(c):
     """One straight stub per U5 pin, from the pad centre to a fan point 3 mm out (pitch 1.1 mm)."""
     fp = c.fps['U5']
@@ -229,12 +239,19 @@ def u5_fanout(c):
             continue
         side = (n - 1) // 12          # 0 left, 1 bottom, 2 right, 3 top
         i = (n - 1) % 12
-        if side == 0:   fx, fy = x - L, cy + (i - 5.5) * PITCHF
-        elif side == 1: fx, fy = cx + (i - 5.5) * PITCHF, y + L
-        elif side == 2: fx, fy = x + L, cy - (i - 5.5) * PITCHF
-        else:           fx, fy = cx - (i - 5.5) * PITCHF, y - L
-        c.track([(x, y), (fx, fy)], 0.25, F, net)
+        Li = L + 1.5 * abs(i - 5.5) / 5.5   # corner stubs run longer -> shallower angle -> neighbours keep > 0.15
+        if side == 0:   fx, fy = x - Li, cy + (i - 5.5) * PITCHF
+        elif side == 1: fx, fy = cx + (i - 5.5) * PITCHF, y + Li
+        elif side == 2: fx, fy = x + Li, cy - (i - 5.5) * PITCHF
+        else:           fx, fy = cx - (i - 5.5) * PITCHF, y - Li
+        if n == 4:                       # VSA (+VM): the stub itself runs to the VM via, so all of it is in the U5 exception
+            fx = 144.4
+        # straight along the pad to just past its tip (still inside the courtyard), then diagonal to the fan point
+        ux, uy = [(-1, 0), (0, 1), (1, 0), (0, -1)][side]
+        tx, ty = cx + ux * 5.05 if ux else x, cy + uy * 5.05 if uy else y
+        c.track([(x, y), (tx, ty), (fx, fy)], 0.2, F, net)
         ends[n] = (fx, fy)
+    FAN.clear(); FAN.update(ends)
     return ends
 
 
@@ -264,12 +281,35 @@ def kelvin(c):
     c.track([(xb2, k_bra[1]), k_bra], 0.25, F, 'BR_A')
 
 
+def rs422(c):
+    """Encoder pairs (#78): coupled at 0.2/0.2 where they can be, termination + fail-safe bias at the
+    receiver. Pair A must cross once (J9: A+ left, A- right; AM26LV32: 1B=A- left, 1A=A+ right) -> A- runs
+    on B.Cu from J9 to a via. P/N segments are either coupled or not parallel (diff-pair gap rule)."""
+    W = 0.2
+    # pair A ------------------------------------------------------------------------------------
+    P, N = 'ENC_A_P', 'ENC_A_N'
+    c.track([(166.5, 115.4), (166.5, 112.8), (167.4, 111.9), (167.4, 109.3), (168.2, 108.5), (168.2, 108.0)], W, F, P)
+    c.track([(166.5, 112.8), (165.0, 111.3), c.pxy('R58', 1)], W, F, P)                    # bias A+ -> 3V3
+    c.track([(168.2, 108.0), (168.2, 107.5), (167.4, 106.7), (167.4, 103.9), (167.82, 103.42)], W, F, P)
+    c.track([(169.0, 115.4), (169.0, 114.0), (166.4, 111.4)], W, B, N)                      # crossover on B.Cu
+    c.via((166.4, 111.4), 0.6, 0.3, N)
+    c.track([(166.4, 111.4), (167.0, 110.8), (167.0, 109.3), (166.2, 108.5), (166.2, 108.0)], W, F, N)
+    c.track([(166.2, 108.0), c.pxy('R60', 1)], W, F, N)                                     # bias A- -> GND
+    c.track([(166.2, 108.0), (166.2, 107.5), (167.0, 106.7), (167.0, 103.9), (166.56, 103.42)], W, F, N)
+    # pair B ------------------------------------------------------------------------------------
+    P, N = 'ENC_B_P', 'ENC_B_N'
+    c.track([(171.5, 115.4), (173.3, 113.6), (173.3, 109.3), (172.5, 108.5), (172.5, 108.0)], W, F, P)
+    c.track([(171.5, 114.6), c.pxy('R59', 1)], W, F, P)                                    # bias B+ -> 3V3
+    c.track([(172.5, 108.0), (172.5, 107.5), (173.3, 106.7), (173.3, 103.9), (172.91, 103.42)], W, F, P)
+    c.track([(174.0, 115.4), (173.7, 115.1), (173.7, 109.3), (174.5, 108.5), (174.5, 108.0)], W, F, N)
+    c.track([(174.5, 108.0), c.pxy('R61', 1)], W, F, N)                                     # bias B- -> GND
+    c.track([(174.5, 108.0), (174.5, 107.5), (173.7, 106.7), (173.7, 103.9), (174.18, 103.42)], W, F, N)
+
+
 def vm_taps(c, ends):
     # VSA (U5 pin 4): fan point -> via between C21/C25 -> B.Cu down and around the sense filters -> up the
     # free left side into VM_B. Thin (0.4) - VSA draws mA; the 0.6 mm clearance is what matters (outer layers only).
-    fx, fy = ends[4]
-    vx = 144.4
-    c.track([(fx, fy), (vx, fy)], 0.25, F, '+VM')
+    vx, fy = ends[4]
     c.via((vx, fy), 0.6, 0.3, '+VM')
     c.track([(vx, fy), (147.4, fy + 3.0), (147.4, 100.6), (146.4, 101.6), (121.2, 101.6), (121.2, 47.0)], 0.4, B, '+VM')
     # R42 (VM -> VS_TMC): F.Cu spur down the free right edge (right of the A1 band, which is on B.Cu),
@@ -353,13 +393,13 @@ def gnd_planes(c):
     """L2 solid GND, L3 GND fill (lowest priority), outer GND fills. Added after routing too."""
     o = rect(100.3, 20.3, 199.7, 119.7)
     c.zone(o, IN1, 'GND', 0, 'GND_L2', full=False)
-    c.zone(o, IN2, 'GND', 0, 'GND_L3', full=False)
+    c.zone(o, IN2, 'GND', 0, 'GND_L3', full='none')
 
 
 def outer_gnd_fills(c):
     o = rect(100.3, 20.3, 199.7, 119.7)
-    c.zone(o, F, 'GND', 0, 'GND_L1', full=False)
-    c.zone(o, B, 'GND', 0, 'GND_L4', full=False)
+    c.zone(o, F, 'GND', 0, 'GND_L1', full='none')
+    c.zone(o, B, 'GND', 0, 'GND_L4', full='none')
 
 
 def hole_keepouts(c):
@@ -377,6 +417,7 @@ def run(board, V, MM, get_net, stage='pre'):
     ends = u5_fanout(c)
     kelvin(c)
     vm_taps(c, ends)
+    rs422(c)
     gnd_vias(c)
     if stage == 'final':
         outer_gnd_fills(c)
