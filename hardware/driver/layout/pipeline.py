@@ -107,7 +107,8 @@ def route(board, passes, tag, mode='fragment'):
     power_keepouts(dsn, board)
     cmd = ['java', '-jar', jar, '-de', dsn + '+' + pro + '+' + pcb, '-do', ses,
            '--gui.enabled=false', '--router.autorouter.ignore_net_classes=' + IGN,
-           '--router.max_passes=' + str(passes), '--router.max_threads=4']
+           '--router.autorouter.max_passes=' + str(passes), '--router.max_threads=4',
+           '--router.fanout.enabled=false']
     print(tag, ' '.join(cmd), flush=True)
     try:
         r = subprocess.run(cmd, cwd=wd, timeout=int(os.environ.get('FR_TIMEOUT', '1200')))
