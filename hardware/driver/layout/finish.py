@@ -52,6 +52,8 @@ class Grid:
             if n == 'GND': continue
             for k, L in LAYERS.items():
                 if z.IsOnLayer(L): self.obs[k].append(('z', z, n))
+            if z.IsOnLayer(pcbnew.B_Cu) and '/MOT_' in n:
+                self.obs['I2'].append(('z', z, '__keepout__'))      # no L3 routing over the phase bands
         # bucket index for speed
         self.bucket = {}
         for k, lst in self.obs.items():

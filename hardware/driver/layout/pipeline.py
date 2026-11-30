@@ -91,9 +91,11 @@ def power_keepouts(path, board):
             continue
         o = z.Outline().Outline(0)
         pts = ' '.join(f'{o.CPoint(i).x / 1000:.0f} {-o.CPoint(i).y / 1000:.0f}' for i in range(o.PointCount()))
-        for lay in ('F.Cu',):
-            if z.IsOnLayer(pcbnew.F_Cu if lay == 'F.Cu' else pcbnew.B_Cu):
-                kos.append(f'    (keepout "pwr_{len(kos)}" (polygon {lay} 0 {pts}))\n')
+        if z.IsOnLayer(pcbnew.F_Cu):
+            kos.append(f'    (keepout "pwr_{len(kos)}" (polygon F.Cu 0 {pts}))\n')
+        if z.IsOnLayer(pcbnew.B_Cu) and '/MOT_' in z.GetNetname():
+            # L3 sits 0.1 mm above the B.Cu phase bands: no signal (gate) runs there (#77, dV/dt coupling)
+            kos.append(f'    (keepout "pwr_{len(kos)}" (polygon In2.Cu 0 {pts}))\n')
     k = s.index('    (rule')
     open(path, 'w').write(s[:k] + ''.join(kos) + s[k:])
     print('power keepouts:', len(kos), flush=True)
