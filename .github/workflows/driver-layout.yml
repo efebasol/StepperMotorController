@@ -42,7 +42,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p out
-          python3 hardware/driver/layout/pipeline.py /tmp/driver.net.xml hardware/driver/smc_driver.kicad_pcb /tmp/freerouting.jar out 2>&1 | grep -v -i "wxWidgets" > out/pipeline.log; tail -120 out/pipeline.log
+          python3 -X faulthandler hardware/driver/layout/pipeline.py /tmp/driver.net.xml hardware/driver/smc_driver.kicad_pcb /tmp/freerouting.jar out 2>&1 | grep -v -i "wxWidgets" | tee out/pipeline.log | tail -60
       - name: DRC
         run: |
           kicad-cli pcb drc --format json --severity-all --schematic-parity -o out/drc.json hardware/driver/smc_driver.kicad_pcb || true
