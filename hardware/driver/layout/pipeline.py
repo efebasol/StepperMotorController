@@ -42,12 +42,13 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
     import math
     def inside(x, y):
         return abs(x / 1000 - cx) <= half and abs(-y / 1000 - cy) <= half
-    # keepout on F.Cu over the fan-out (the stubs are not in the DSN): polygon through the fan points,
-    # pulled 0.35 mm towards U5, so the router leaves every fan point outwards and never crosses a stub
+    # keepout on F.Cu over the fan-out: polygon through the fan points,
+    # pulled 1.0 mm towards U5; the last 1.0 mm of every stub stays in the DSN as a fixed wire, so the router
+    # can leave each fan point and still keeps its clearance from the neighbouring stubs
     pts = sorted(fan.values(), key=lambda p: math.atan2(p[1] - cy, p[0] - cx))
     poly = []
     for x, y in pts:
-        d = math.hypot(x - cx, y - cy); k = (d - 0.35) / d
+        d = math.hypot(x - cx, y - cy); k = (d - 1.0) / d
         poly.append((cx + (x - cx) * k, cy + (y - cy) * k))
     ko = '    (keepout "u5_fanout" (polygon F.Cu 0 ' + ' '.join(f'{x * 1000:.0f} {-y * 1000:.0f}' for x, y in poly) + '))\n'
     k2 = s.index('    (rule')
@@ -60,10 +61,14 @@ def virtual_fanout(path, fan, cx=154.0, cy=86.0, half=5.2):
             toks = body.split()
             lay, w, nums = toks[0], toks[1], toks[2:]
             pts = list(zip(nums[0::2], nums[1::2]))
-            keep = [(x, y) for x, y in pts if not (abs(float(x) / 1000 - cx) <= 4.95 and abs(-float(y) / 1000 - cy) <= 4.95)]
             if any(inside(float(x), float(y)) for x, y in pts):
                 dropped += 1
-                continue            # stub: replaced by the keepout + the virtual pin at its fan point
+                (tx, ty), (fx, fy) = [(float(a), float(b)) for a, b in pts[-2:]]
+                L = math.hypot(tx - fx, ty - fy)
+                if L > 0 and not inside(fx, fy):
+                    k = min(1.0, 1000.0 / L)        # keep the last 1.0 mm of the stub, ending at the fan point
+                    out.append(f'{head}(path {lay} {w}  {fx + (tx - fx) * k:.1f} {fy + (ty - fy) * k:.1f}  {fx:.1f} {fy:.1f}){tail}')
+                continue
         out.append(line)
     open(path, 'w').write('\n'.join(out))
     print(f'virtual fan-out: {len(fan)} U5 pins moved, {dropped} stub wires dropped from the DSN', flush=True)
@@ -78,7 +83,7 @@ cmd = ['java', '-jar', jar, '-de', dsn + '+' + pro + '+' + pcb, '-do', ses,
        '--router.max_passes=' + os.environ.get('FR_PASSES', '60'),
        '--router.max_threads=4']
 print(' '.join(cmd), flush=True)
-r = subprocess.run(cmd, cwd=wd, timeout=int(os.environ.get('FR_TIMEOUT', '2400')))
+r = subprocess.run(cmd, cwd=wd, timeout=int(os.environ.get('FR_TIMEOUT', '1800')))
 print('freerouting exit', r.returncode, flush=True)
 
 # 3) import the session, keep the locked hand copper, add the outer GND fills, refill
