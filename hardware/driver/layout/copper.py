@@ -215,6 +215,7 @@ def thermal_vias(c):
 
 
 # --------------------------------------------------------------------------------------------
+FAN_OVERRIDE = {1: (145.6, 79.2), 2: (144.5, 80.4), 36: (162.9, 78.9), 35: (163.6, 80.3), 33: (162.4, 83.4)}   # per-pin fan points for the 0.6 mm-class corner pins (tuned with fan_margin())
 FAN = {}   # U5 pin number -> fan point (x, y); filled by u5_fanout, used by pipeline.py for the DSN
 
 
@@ -240,16 +241,24 @@ def u5_fanout(c):
         side = (n - 1) // 12          # 0 left, 1 bottom, 2 right, 3 top
         i = (n - 1) % 12
         Li = L + 1.5 * abs(i - 5.5) / 5.5   # corner stubs run longer -> shallower angle -> neighbours keep > 0.15
+        if side == 3:                     # gate side: all 12 pins are 0.6 mm classes -> flat fan line 5.5 mm out,
+            Li, PITCHF_ = 5.5, 1.25       # 1.25 mm pitch: every fan point stays >= 0.93 mm from its neighbours' stubs
+        else:
+            PITCHF_ = PITCHF
         if side == 0:   fx, fy = x - Li, cy + (i - 5.5) * PITCHF
         elif side == 1: fx, fy = cx + (i - 5.5) * PITCHF, y + Li
         elif side == 2: fx, fy = x + Li, cy - (i - 5.5) * PITCHF
-        else:           fx, fy = cx - (i - 5.5) * PITCHF, y - Li
+        else:           fx, fy = cx - (i - 5.5) * PITCHF_, y - Li
         if n == 4:                       # VSA (+VM): the stub itself runs to the VM via, so all of it is in the U5 exception
             fx = 144.4
-        if n == 34:                      # VCP: fan point moved out to where its horizontal run to C27 starts
-            fx, fy = 162.6, 82.4
+        if n in FAN_OVERRIDE:
+            fx, fy = FAN_OVERRIDE[n]
+        if n == 34:                      # VCP: fan point moved out to where its run to C27 starts
+            fx, fy = 163.2, 81.9
         if n in (3, 5):                  # 12VOUT / 5VOUT: stub straight onto the cap pad (next to the VSA via)
             fx, fy = c.pxy('C21' if n == 3 else 'C25', 1)
+        if n in (31, 32):                # CPO / CPI: stub straight onto the charge-pump cap C28
+            fx, fy = c.pxy('C28', 2 if n == 31 else 1)
         # straight along the pad to just past its tip (still inside the courtyard), then diagonal to the fan point
         ux, uy = [(-1, 0), (0, 1), (1, 0), (0, -1)][side]
         tx, ty = cx + ux * 5.05 if ux else x, cy + uy * 5.05 if uy else y
@@ -257,6 +266,31 @@ def u5_fanout(c):
         ends[n] = (fx, fy)
     FAN.clear(); FAN.update(ends)
     return ends
+
+
+def fan_margin(board, fan, need=0.9):
+    """Distance from every 0.6-class fan point to other-net copper (centre to edge). A router track
+    (<= 0.4 mm) can leave the point only if this is >= 0.6 + 0.2."""
+    u5 = board.FindFootprintByReference('U5')
+    bad = []
+    for p in u5.Pads():
+        if not p.GetNumber() or int(p.GetNumber()) not in fan: continue
+        net = p.GetNetname()
+        if clr(net) < 0.6 or net == '+VM': continue
+        fx, fy = fan[int(p.GetNumber())]
+        best = 9
+        for t in board.GetTracks():
+            if t.GetNetname() == net or t.GetLayer() != F or t.GetClass() != 'PCB_TRACK': continue
+            d = seg_dist(fx, fy, t.GetStart().x / 1e6, t.GetStart().y / 1e6, t.GetEnd().x / 1e6, t.GetEnd().y / 1e6) - t.GetWidth() / 2e6
+            best = min(best, d)
+        for fp in board.GetFootprints():
+            for q in fp.Pads():
+                if q.GetNetname() == net or not q.IsOnLayer(F): continue
+                bb = q.GetBoundingBox()
+                dx = max(bb.GetLeft() / 1e6 - fx, 0, fx - bb.GetRight() / 1e6); dy = max(bb.GetTop() / 1e6 - fy, 0, fy - bb.GetBottom() / 1e6)
+                best = min(best, math.hypot(dx, dy))
+        if best < need: bad.append((int(p.GetNumber()), net.split('/')[-1], round(best, 3)))
+    return bad
 
 
 def kelvin(c):
@@ -311,11 +345,12 @@ def rs422(c):
 
 
 def u5_local(c, ends):
-    """Short U5-side links the router cannot squeeze in next to the fan-out."""
+    """Short U5-side links next to the fan-out: VCP to C27, the VS_TMC row C27 - C19 - C36 - R42."""
     vcp = ends[34]; p1 = c.pxy('C27', 1)
-    c.track([vcp, (p1[0] - 0.5, vcp[1]), p1], 0.3, F, '/BOOT_VCP')
-    a = c.pxy('C27', 2); b_ = c.pxy('C19', 1)
-    c.track([a, (b_[0] - 0.9, a[1]), b_], 0.3, F, '/VS_TMC')
+    c.track([vcp, (p1[0] - 0.6, p1[1]), p1], 0.3, F, '/BOOT_VCP')
+    vs = ends[33]; a = c.pxy('C27', 2); b19 = c.pxy('C19', 1); b36 = c.pxy('C36', 1); r = c.pxy('R42', 1)
+    c.track([vs, (a[0] - 0.6, vs[1]), a], 0.3, F, '/VS_TMC')
+    c.track([a, (a[0] + 1.2, a[1]), (b19[0] - 0.6, b19[1]), b19, b36, (r[0] - 0.6, b36[1]), r], 0.3, F, '/VS_TMC')
 
 
 def vm_taps(c, ends):
@@ -327,7 +362,7 @@ def vm_taps(c, ends):
     # R42 (VM -> VS_TMC): F.Cu spur down the free right edge (right of the A1 band, which is on B.Cu),
     # via at the bottom, B.Cu across to R42
     rx, ry = c.pxy('R42', 2)
-    c.track([(192.2, 43.0), (192.2, ry)], 0.4, F, '+VM')
+    c.track([(192.2, 43.0), (192.2, ry)], 0.4, F, '+VM')   # R42 pad 2 (VM) is the upper pad
     c.via((192.2, ry), 0.6, 0.3, '+VM')
     c.track([(192.2, ry), (rx + 1.4, ry)], 0.4, B, '+VM')
     c.via((rx + 1.4, ry), 0.6, 0.3, '+VM')

@@ -45,8 +45,33 @@ Min clearance 0.15 · min track 0.15 · min via 0.6 / 0.3 · annular 0.15 · cop
 
 - `PWR_48V` and `MOTOR_PHASE` only on the 2 oz outer layers.
 - 2 mm copper keep-out around M3 holes (`H*`).
-- RS422 pairs: gap 0.15–0.3 mm, max 5 mm uncoupled.
+- RS422 pairs: gap 0.15–0.3 mm, max 12 mm uncoupled (was 5 mm; reason in the file: J9 fan-in, the A-pair crossover, termination and fail-safe bias stubs on a ~15 mm run).
 - JLCPCB 2 oz rules (via/PTH hole clearance, hole-to-hole, annular ring, silk text).
+
+## Layout (scripted, #76–#79)
+
+The board is generated from the schematic by `layout/` (KiCad 10 Python, run by `.github/workflows/driver-layout.yml`;
+results go to the `ci-layout` branch, the reviewed board is committed here):
+
+| Script | Does |
+|---|---|
+| `place.py` | Placement table (floorplan below) |
+| `copper.py` | Hand-made copper, all locked: VM rail, phase nodes + B.Cu phase bands, BR rails, thermal vias, U5 fan-out stubs, Kelvin lines, VSA / VS taps, RS422 pairs, GND vias, hole keep-outs, GND planes |
+| `silk.py` | Collision-free reference designators, connector / rail labels |
+| `build.py` | Netlist → footprints (F8 equivalent: UUID paths, fields, nets) → placement → copper → silk |
+| `pipeline.py` | build → DSN → Freerouting (signal nets only, two passes) → SES import → zone fill |
+
+Floorplan: 100 × 100 mm, M3 holes in the same three corners as the power board (H1–H3). Top: J1 (VM in) → C46 bulk → VM rail →
+four half-bridge columns (B2, B1, A2, A1 = J5 pins 4…1, so the phase bands on B.Cu never cross) → J5 on the top edge.
+Each column: HS tab on the rail, HS source lead on the LS tab (phase node), LS sources on the BR rail → R32 / R39 → GND.
+U5 sits under the bridge with its gate side up; logic (J7, J9 + IC2, J6, J4, brake J2/J8) along the bottom and side edges.
+
+- U5 fan-out: one stub per pin, starting inside the U5 courtyard, so the 0.15 mm exception in `.kicad_dru` covers the whole stub;
+  beyond the fan line (1.1 mm pitch) every 0.6 mm class is spaced. Freerouting starts at the fan points (pins moved in the DSN only).
+- Thermal: 2×3 vias (0.8/0.4) in every DPAK tab, L1 + L4 copper under each tab (#72 → ≈ 5 W in the bridge).
+- GND: L2 solid; L1/L3/L4 GND fills connect through vias only (no starved thermals).
+- J1 uses a project copy of the XT30PW-M footprint with `+` next to pad 1 (+VM) and `−` next to pad 2 (#69 lesson).
+- U5 uses the TQFP-48 EP footprint without the library's 0.2 mm vias (below the 0.3 mm board minimum); 3×3 0.6/0.3 GND vias are placed in the EP.
 
 ## Libraries
 

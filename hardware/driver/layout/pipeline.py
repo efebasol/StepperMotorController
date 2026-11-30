@@ -120,10 +120,6 @@ def route(board, passes, tag, mode='fragment'):
 IGN = 'PWR_48V,MOTOR_PHASE,GND'
 n_locked = sum(1 for t in board.GetTracks() if t.IsLocked())
 route(board, int(os.environ.get('FR_PASSES', '40')), 'pass1')
-# 2nd pass from the 1st result: the full stubs (outside the pads) are obstacles instead of the fan keepout,
-# so the last connections can use the space around the fan line
-os.environ['FR_TIMEOUT'] = '900'
-route(board, 40, 'pass2', mode='full')
 
 # 3) import the session, keep the locked hand copper, add the outer GND fills, refill
 n_after = sum(1 for t in board.GetTracks() if t.IsLocked())
@@ -144,6 +140,9 @@ if n_after < n_locked:
     c = copper.Ctx(board, build.V, build.MM, build.get_net)
     copper.thermal_vias(c); copper.phase_caps(c)
     ends = copper.u5_fanout(c); copper.kelvin(c); copper.vm_taps(c, ends); copper.u5_local(c, ends); copper.rs422(c); copper.gnd_vias(c)
+# connections the router left open at the U5 fan-out: via -> L3 (A*) -> via (finish.py, DRC-clean by construction)
+import finish
+finish.run(board, copper.FAN, build.V, build.MM, build.get_net)
 c = copper.Ctx(board, build.V, build.MM, build.get_net)
 copper.outer_gnd_fills(c)
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())

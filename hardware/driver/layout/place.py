@@ -57,7 +57,7 @@ P.update({
     # ---- TMC5160 (fan-out stubs end 3 mm out: x 146.84 / 161.16, y 78.84 / 93.16)
     "U5": (U5_POS[0], U5_POS[1], 0),
     # left: 12VOUT / 5VOUT caps either side of the VSA tap, sense filters below (Kelvin pads face left)
-    "C21": (142.0, 81.1, 180),   # 12VOUT (pad 1 right)
+    "C21": (141.0, 81.8, 180),   # 12VOUT (pad 1 right)
     "C25": (142.6, 85.5, 180),   # 5VOUT  (pad 1 right)
     "R38": (141.6, 86.0 + 2.2, 180),   # GND Kelvin (A) -> SRAL
     "R37": (141.6, 88.0 + 2.2, 180),   # BR_A Kelvin    -> SRAH
@@ -67,13 +67,13 @@ P.update({
     "C38": (144.6, 93.2, 90),    # SRBH-SRBL
     "R13": (139.2, 97.6, 0),     # 5VOUT -> VCC
     # right: charge pump, VS filter + VM tap, VCC, ENCN, DRV_ENN / DIAG pull-ups
-    "C28": (164.2, 85.4, 270),   # CPI (pad 1, top) - CPO
-    "C27": (166.7, 81.1, 90),   # VCP (pad 1, top) - VS
-    "R42": (169.8, 77.9, 0),     # VS_TMC (pad 1) <- VM (pad 2)
-    "C19": (169.2, 82.6, 270),   # VS_TMC 100n/100V
-    "C36": (172.0, 82.6, 270),   # VS_TMC 220n/100V
-    "C26": (164.6, 90.2, 270),   # VCC (pin 29)
-    "R62": (163.6, 93.4, 180),   # ENCN -> GND
+    "C28": (164.4, 86.6, 270),   # CPI (pad 1, top) - CPO
+    "C27": (166.7, 82.6, 270),   # VCP (pad 1, top) - VS
+    "R42": (174.8, 82.6, 90),     # VS_TMC (pad 1) <- VM (pad 2)
+    "C19": (169.4, 82.6, 90),   # VS_TMC 100n/100V
+    "C36": (172.0, 82.6, 90),   # VS_TMC 220n/100V
+    "C26": (164.6, 91.2, 270),   # VCC (pin 29)
+    "R62": (163.8, 94.1, 180),   # ENCN -> GND
     "R53": (167.8, 88.6, 0),     # DRV_ENN pull-up
     "R55": (167.8, 90.6, 0),     # DIAG1 pull-up
     "R54": (167.8, 92.6, 0),     # DIAG0 pull-up
