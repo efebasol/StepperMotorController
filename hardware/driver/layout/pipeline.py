@@ -183,6 +183,34 @@ cleanup(board)
 # connections still open (router gave up, or cleanup cut a leftover): via -> L3 (A*) -> via, DRC-clean by construction
 import finish
 finish.run(board, copper.FAN, build.V, build.MM, build.get_net)
+
+
+def trim_stubs(board):
+    # a fan-out stub the router joined in its middle (T) keeps a dangling tail: end the stub at the junction
+    trimmed = 0
+    tr = [t for t in board.GetTracks() if t.GetClass() == 'PCB_TRACK']
+    for t in tr:
+        if not t.IsLocked(): continue
+        for attr in ('End', 'Start'):
+            q = getattr(t, 'Get' + attr)()
+            others = [o for o in tr if o is not t and o.GetNetname() == t.GetNetname() and o.GetLayer() == t.GetLayer()]
+            if any(o.GetStart() == q or o.GetEnd() == q for o in others): continue
+            if any(p.HitTest(q) for fp in board.GetFootprints() for p in fp.Pads() if p.GetNetname() == t.GetNetname()): continue
+            if any(v.GetPosition() == q for v in board.GetTracks() if v.GetClass() == 'PCB_VIA' and v.GetNetname() == t.GetNetname()): continue
+            s0 = t.GetStart() if attr == 'End' else t.GetEnd()
+            best = None
+            for o in others:
+                for e in (o.GetStart(), o.GetEnd()):
+                    d = copper.seg_dist(e.x / 1e6, e.y / 1e6, t.GetStart().x / 1e6, t.GetStart().y / 1e6, t.GetEnd().x / 1e6, t.GetEnd().y / 1e6)
+                    if d < t.GetWidth() / 2e6:
+                        dist = ((e.x - s0.x) ** 2 + (e.y - s0.y) ** 2) ** 0.5
+                        if best is None or dist > best[0]: best = (dist, e)
+            if best:
+                getattr(t, 'Set' + attr)(best[1]); trimmed += 1
+    print('trimmed stub tails:', trimmed, flush=True)
+
+
+trim_stubs(board)
 c = copper.Ctx(board, build.V, build.MM, build.get_net)
 copper.outer_gnd_fills(c)
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
