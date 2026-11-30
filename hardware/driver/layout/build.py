@@ -75,11 +75,16 @@ def add_fp(board, lib, name, ref, value, pos, rot):
 def build(netlist, out, base=None):
     comps, pins = read_netlist(netlist)
     if base and os.path.exists(base):
-        board = pcbnew.LoadBoard(base)
-        for fp in list(board.GetFootprints()): board.Remove(fp)
-        for t in list(board.GetTracks()): board.Remove(t)
-        for z in list(board.Zones()): board.Remove(z)
-        for d in list(board.GetDrawings()): board.Remove(d)
+        # keep only the header / stackup / setup of the existing board (removing hundreds of items through the
+        # python bindings segfaults KiCad 10): cut the file before the first board item
+        txt = open(base).read()
+        cut = min([i for i in (txt.find('\n\t(' + k) for k in ('net ', 'footprint', 'gr_', 'segment', 'via', 'arc', 'zone',
+                                                             'embedded_fonts', 'generator ', 'group', 'dimension', 'image', 'text'))
+                   if i > txt.find('(setup')] or [len(txt) - 2])
+        tmp = out + '.base.kicad_pcb'
+        open(tmp, 'w').write(txt[:cut] + '\n\t(embedded_fonts no)\n)\n')
+        board = pcbnew.LoadBoard(tmp)
+        os.remove(tmp)
     else:
         board = pcbnew.NewBoard(out)
         board.SetCopperLayerCount(4)
