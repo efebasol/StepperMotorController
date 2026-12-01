@@ -216,6 +216,7 @@ def trim_stubs(board):
 
 
 trim_stubs(board)
+cleanup(board)  # leftovers that lost their anchor when a stub was shortened
 c = copper.Ctx(board, build.V, build.MM, build.get_net)
 copper.outer_gnd_fills(c)
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
