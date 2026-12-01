@@ -1,0 +1,94 @@
+name: Driver layout (scripted placement + Freerouting)
+
+# Rebuilds the driver board from the schematic with hardware/driver/layout/*.py:
+# placement + hand-made power copper (locked) -> Freerouting for the signal nets -> zone fill -> DRC.
+# Like netlist.yml, the outputs (board file, DRC report, renders) are force-pushed to the separate
+# `ci-layout` branch for review; nothing is committed to the working branch by CI.
+on:
+  push:
+    branches: [drv-layout]
+    paths: ["hardware/driver/layout/*.py", "hardware/driver/smc_driver.kicad_dru", "hardware/tools/*.py", ".github/workflows/driver-layout.yml"]
+  workflow_dispatch:
+    inputs:
+      passes: { description: "Freerouting max passes", default: "60" }
+
+permissions:
+  contents: write
+
+concurrency: { group: driver-layout, cancel-in-progress: true }
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    container: { image: "kicad/kicad:10.0-full", options: "--user root" }
+    env: { HOME: /root }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          apt-get update -qq && apt-get install -y -qq git curl librsvg2-bin >/dev/null
+          git config --system --add safe.directory '*'
+          mkdir -p /root/.config/kicad/10.0
+          cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table /root/.config/kicad/10.0/
+          curl -sSL -o /tmp/jre.tgz "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jre/hotspot/normal/eclipse"
+          mkdir -p /opt/jre && tar -xzf /tmp/jre.tgz -C /opt/jre --strip-components=1 && /opt/jre/bin/java -version
+          curl -sSL -o /tmp/freerouting.jar https://github.com/freerouting/freerouting/releases/download/v2.6.0/freerouting-2.6.0.jar
+          ls -la /tmp/freerouting.jar
+      - name: Netlist
+        run: kicad-cli sch export netlist --format kicadxml -o /tmp/driver.net.xml hardware/driver/smc_driver.kicad_sch
+      - name: Build + route
+        env: { FR_PASSES: "${{ github.event.inputs.passes || '40' }}", PATH: "/opt/jre/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" }
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p out
+          # Freerouting is not deterministic: keep the first attempt that is DRC-clean (max 3 attempts)
+          cp hardware/driver/smc_driver.kicad_pcb /tmp/base.kicad_pcb
+          for a in 1 2 3; do
+            cp /tmp/base.kicad_pcb hardware/driver/smc_driver.kicad_pcb
+            echo "=== attempt $a" | tee -a out/pipeline.log
+            python3 -X faulthandler hardware/driver/layout/pipeline.py /tmp/driver.net.xml hardware/driver/smc_driver.kicad_pcb /tmp/freerouting.jar out 2>&1 | grep -v -i "wxWidgets" | tee -a out/pipeline.log | tail -30
+            kicad-cli pcb drc --format json --severity-all --schematic-parity -o /tmp/try.json hardware/driver/smc_driver.kicad_pcb >/dev/null || true
+            python3 -c "
+          import json, sys; d = json.load(open('/tmp/try.json'))
+          n = len(d.get('violations', [])) + len(d.get('unconnected_items', [])) + len(d.get('schematic_parity', []))
+          print('attempt result:', n, 'items')
+          [print('   ', x['type'], [(i['description'], i['pos']) for i in x['items']]) for x in d.get('violations', []) + d.get('unconnected_items', [])]
+          sys.exit(0 if n == 0 else 1)" && break
+          done
+          true
+      - name: DRC
+        run: |
+          kicad-cli pcb drc --format json --severity-all --schematic-parity -o out/drc.json hardware/driver/smc_driver.kicad_pcb || true
+          kicad-cli pcb drc --format report --severity-all --schematic-parity -o out/drc.rpt hardware/driver/smc_driver.kicad_pcb || true
+          python3 -c "
+          import json, collections
+          d = json.load(open('out/drc.json')); v = d.get('violations', [])
+          print('DRC errors', sum(x['severity'] == 'error' for x in v), 'warnings', sum(x['severity'] == 'warning' for x in v), 'unconnected', len(d.get('unconnected_items', [])), 'parity', len(d.get('schematic_parity', [])))
+          [print(' ', k, n) for k, n in collections.Counter((x['severity'], x['type']) for x in v).most_common()]
+          "
+      - name: Renders
+        run: |
+          P=hardware/driver/smc_driver.kicad_pcb
+          for s in "F:F.Cu,F.Silkscreen,F.Fab,Edge.Cuts" "B:B.Cu,Edge.Cuts" "I1:In1.Cu,Edge.Cuts" "I2:In2.Cu,Edge.Cuts" "silk:F.Silkscreen,F.Fab,Edge.Cuts"; do
+            n=${s%%:*}; l=${s#*:}
+            kicad-cli pcb export svg --layers "$l" --exclude-drawing-sheet --page-size-mode 2 -o /tmp/$n.svg $P >/dev/null 2>&1 || true
+            rsvg-convert -w 1600 -b white /tmp/$n.svg -o out/render-$n.png || true
+          done
+      - name: Power board J1 terminal family (#80)
+        run: |
+          P=hardware/power/smc_power.kicad_pcb
+          if grep -q "MKDS-1,5-2-5.08" $P; then
+            python3 hardware/tools/swap_footprint.py $P J1 "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal" "WJ128V-5.0-2P" C8269 2>&1 | grep -v -i wxwidgets | tail -3
+          fi
+          kicad-cli pcb drc --format json --severity-all --schematic-parity -o out/power-drc.json $P >/dev/null || true
+          python3 -c "
+          import json; d=json.load(open('out/power-drc.json')); v=d['violations']
+          print('POWER DRC errors', sum(x['severity']=='error' for x in v), 'warnings', sum(x['severity']=='warning' for x in v), 'unconnected', len(d['unconnected_items']), 'parity', len(d['schematic_parity']))"
+          cp $P out/
+      - name: Publish to ci-layout
+        run: |
+          cp hardware/driver/smc_driver.kicad_pcb hardware/driver/smc_driver.kicad_pro out/
+          echo "${GITHUB_SHA}" > out/SOURCE_SHA
+          git config user.name "efebasol-ai" && git config user.email "bot@users.noreply.github.com"
+          git checkout -f --orphan ci-layout && git rm -rqf --cached . && git add -f out && git commit -qm "layout for ${GITHUB_SHA}" && git push -fq origin HEAD:ci-layout

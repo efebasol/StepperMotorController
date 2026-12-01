@@ -11055,7 +11055,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal"
+		(property "Footprint" "Step Motor Controller:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal_Pin1Plus"
 			(at 21.59 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -13117,7 +13117,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_QFP:TQFP-48-1EP_7x7mm_P0.5mm_EP5x5mm_ThermalVias"
+		(property "Footprint" "Package_QFP:TQFP-48-1EP_7x7mm_P0.5mm_EP5x5mm"
 			(at 345.44 152.4 0)
 			(hide yes)
 			(show_name no)

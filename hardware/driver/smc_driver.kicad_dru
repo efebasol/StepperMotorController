@@ -9,10 +9,13 @@
 (rule "TMC5160 (U5) 0.5 mm pitch: allow fine clearance at the pins"
   (condition "A.intersectsCourtyard('U5') && B.intersectsCourtyard('U5')")
   (constraint clearance (min 0.15mm)))
+# Uncoupled max 12 mm (was 5 mm): J9 -> AM26LV32 is ~15 mm in total and has to carry the J9 fan-in,
+# the A-pair crossover (J9: A+ left / A- right, IC2: 1B=A- left / 1A=A+ right), the termination (R18/R19)
+# and the fail-safe bias stubs (R58-R61). The run is electrically short (us-scale encoder edges).
 (rule "RS422 pairs: keep coupled"
   (condition "A.NetClass == 'RS422'")
   (constraint diff_pair_gap (min 0.15mm) (opt 0.2mm) (max 0.3mm))
-  (constraint diff_pair_uncoupled (max 5mm)))
+  (constraint diff_pair_uncoupled (max 12mm)))
 
 # --- JLCPCB 4-layer, 2 oz outer / 1 oz inner (realistic fab reference) ---
 (rule "JLC: outer 2 oz min track" (layer outer) (constraint track_width (min 0.15mm)))

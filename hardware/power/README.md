@@ -29,7 +29,7 @@ Board-to-board by **cables** (no stacking / backplane).
 | J3 | XT30PW-F | 48 V OUT (driver) | 1: VM · 2: GND |
 | J4 | JST B2P-VH | 24 V BRAKE | 1: +24V · 2: GND |
 | J5 | JST B5B-XH-A | LOGIC (main board) | 1: GND · 2: +5V · 3: +3V3 · 4: VBUS_SENSE · 5: TPS16630_FLT# |
-| J1 | KF128 5.08 mm | Brake resistor R16 (off-board) | – |
+| J1 | WJ128V 5.0 mm (C8269, same family as driver J5/J8, #80) | Brake resistor R16 (off-board) | – |
 
 Main-board side: 1 kΩ series resistor at the MCU ADC pin for VBUS_SENSE; one pull-up for FLT# (open-drain, active-low).
 
