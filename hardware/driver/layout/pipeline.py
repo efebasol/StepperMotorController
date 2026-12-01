@@ -167,7 +167,7 @@ def cleanup(board):
                 if o is t or o.GetNetname() != t.GetNetname() or o.GetClass() == 'PCB_VIA' or o.GetLayer() != t.GetLayer():
                     continue
                 if copper.seg_dist(q.x / 1e6, q.y / 1e6, o.GetStart().x / 1e6, o.GetStart().y / 1e6,
-                                   o.GetEnd().x / 1e6, o.GetEnd().y / 1e6) < o.GetWidth() / 2e6:
+                                   o.GetEnd().x / 1e6, o.GetEnd().y / 1e6) < 0.02:   # on the centreline, as KiCad wants
                     return True
             return False
         bad = []

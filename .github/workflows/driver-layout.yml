@@ -42,7 +42,18 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p out
-          python3 -X faulthandler hardware/driver/layout/pipeline.py /tmp/driver.net.xml hardware/driver/smc_driver.kicad_pcb /tmp/freerouting.jar out 2>&1 | grep -v -i "wxWidgets" | tee out/pipeline.log | tail -60
+          # Freerouting is not deterministic: keep the first attempt that is DRC-clean (max 3 attempts)
+          cp hardware/driver/smc_driver.kicad_pcb /tmp/base.kicad_pcb
+          for a in 1 2 3; do
+            cp /tmp/base.kicad_pcb hardware/driver/smc_driver.kicad_pcb
+            echo "=== attempt $a" | tee -a out/pipeline.log
+            python3 -X faulthandler hardware/driver/layout/pipeline.py /tmp/driver.net.xml hardware/driver/smc_driver.kicad_pcb /tmp/freerouting.jar out 2>&1 | grep -v -i "wxWidgets" | tee -a out/pipeline.log | tail -30
+            kicad-cli pcb drc --format json --severity-all --schematic-parity -o /tmp/try.json hardware/driver/smc_driver.kicad_pcb >/dev/null || true
+            python3 -c "
+          import json, sys; d = json.load(open('/tmp/try.json'))
+          n = len(d.get('violations', [])) + len(d.get('unconnected_items', [])) + len(d.get('schematic_parity', []))
+          print('attempt result:', n, 'items'); sys.exit(0 if n == 0 else 1)" && break
+          done
       - name: DRC
         run: |
           kicad-cli pcb drc --format json --severity-all --schematic-parity -o out/drc.json hardware/driver/smc_driver.kicad_pcb || true
