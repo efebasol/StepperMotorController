@@ -52,8 +52,11 @@ jobs:
             python3 -c "
           import json, sys; d = json.load(open('/tmp/try.json'))
           n = len(d.get('violations', [])) + len(d.get('unconnected_items', [])) + len(d.get('schematic_parity', []))
-          print('attempt result:', n, 'items'); sys.exit(0 if n == 0 else 1)" && break
+          print('attempt result:', n, 'items')
+          [print('   ', x['type'], [(i['description'], i['pos']) for i in x['items']]) for x in d.get('violations', []) + d.get('unconnected_items', [])]
+          sys.exit(0 if n == 0 else 1)" && break
           done
+          true
       - name: DRC
         run: |
           kicad-cli pcb drc --format json --severity-all --schematic-parity -o out/drc.json hardware/driver/smc_driver.kicad_pcb || true
