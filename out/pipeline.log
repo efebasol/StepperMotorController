@@ -1,0 +1,488 @@
+=== attempt 1
+00:34:50: Debug: Adding duplicate image handler for 'PNG file'
+00:34:50: Debug: Adding duplicate image handler for 'JPEG file'
+00:34:50: Debug: Adding duplicate image handler for 'TIFF file'
+00:34:50: Debug: Adding duplicate image handler for 'GIF file'
+00:34:50: Debug: Adding duplicate image handler for 'PNM file'
+00:34:50: Debug: Adding duplicate image handler for 'PCX file'
+00:34:50: Debug: Adding duplicate image handler for 'IFF file'
+00:34:50: Debug: Adding duplicate image handler for 'Windows icon file'
+00:34:50: Debug: Adding duplicate image handler for 'Windows cursor file'
+00:34:50: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+00:34:50: Debug: Adding duplicate image handler for 'TGA file'
+00:34:50: Debug: Adding duplicate image handler for 'XPM file'
+GND vias: 28 placed, failed: []
+refs on fab only: C30 R14 R33 R53 R56 R62
+virtual fan-out: 42 U5 pins moved, 73 stub wires dropped from the DSN
+power keepouts: 10
+pass1 java -jar /tmp/freerouting.jar -de /__w/StepperMotorController/StepperMotorController/out/driver.dsn+/__w/StepperMotorController/StepperMotorController/hardware/driver/smc_driver.kicad_pro+/__w/StepperMotorController/StepperMotorController/hardware/driver/smc_driver.kicad_pcb -do /__w/StepperMotorController/StepperMotorController/out/driver.ses --gui.enabled=false --router.autorouter.ignore_net_classes=PWR_48V,MOTOR_PHASE,GND --router.autorouter.max_passes=40 --router.max_threads=4 --router.fanout.enabled=false
+2026-12-01 00:34:50.736 INFO   Freerouting v2.6.0 (build-date: 2026-11-25)
+2026-12-01 00:34:51.045 INFO   Hardware: 4 CPU cores, 452 CPU score, 3996 MB RAM
+2026-12-01 00:34:51.048 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-12-01 00:34:51.496 WARN   Analytics tracking: first delivery failure in this window - /v1/analytics/identify - IOException: Server returned HTTP response code: 403 for URL: https://api.freerouting.app/v1/analytics/identify | Server response: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="…. Further failures will be aggregated and reported every 60 minutes.
+2026-12-01 00:34:52.245 INFO   Using the KiCad project '/__w/StepperMotorController/StepperMotorController/hardware/driver/smc_driver.kicad_pro': minimum track width 150.0 um, minimum connection width not set: default neck width is 150.0 um (unless overridden).
+2026-12-01 00:34:52.308 INFO   Using the 14 copper zones of the KiCad board '/__w/StepperMotorController/StepperMotorController/hardware/driver/smc_driver.kicad_pcb'.
+2026-12-01 00:34:52.402 INFO   [1E66BB\405273] Loading board file 'driver.dsn'...
+2026-12-01 00:34:52.441 WARN   Non-ansi character 'Ω' found at position 16339 just after '100n, 25V'.
+2026-12-01 00:34:52.441 WARN   Non-ansi character 'Ω' found at position 16823 just after '100n, 25V'.
+2026-12-01 00:34:52.449 WARN   Non-ansi character '+' found at position 106547 just after 'Via[0-3]_600:300_um'.
+2026-12-01 00:34:52.836 INFO   [1E66BB\405273] KiCad project: no automatic narrowing below the minimum track width of 150.0 um.
+2026-12-01 00:34:52.841 INFO   [1E66BB\405273] KiCad board 'smc_driver.kicad_pcb': zone clearance and minimum width applied to 14 of 14 planes, pad connection to 246 pads.
+2026-12-01 00:34:52.880 INFO   Applied drill-hole clearance override: 250.0 um (2500 board units), 12 hole keepouts reclassified.
+2026-12-01 00:34:52.882 INFO   The board's own vias decide: router.autorouter.via_in_pad = true.
+2026-12-01 00:34:52.899 INFO   Auto-detected differential pair: ENC_A (ENC_A_P, ENC_A_N)
+2026-12-01 00:34:52.899 INFO   Auto-detected differential pair: ENC_B (ENC_B_P, ENC_B_N)
+2026-12-01 00:34:52.904 INFO   [1E66BB\405273] Job '1E66BB\405273' started at 2026-12-01T00:34:52.904271389Z.
+2026-12-01 00:34:53.152 WARN   Design Warning: Board has 110 pre-existing clearance violation(s) in the loaded design (before routing):
+  - 110 unfixable violation(s) (cannot be resolved by Freerouting):
+      * 110 fixed trace/via clearance violations (first 5 shown):
+          - FixedVia#1497 [net /Mosfet Sheet/MOT_A2] <-> ObstacleArea#19
+          - FixedVia#1497 [net /Mosfet Sheet/MOT_A2] <-> ObstacleArea#21
+          - FixedVia#1496 [net /Mosfet Sheet/MOT_A2] <-> ObstacleArea#19
+          - FixedVia#1496 [net /Mosfet Sheet/MOT_A2] <-> ObstacleArea#21
+          - FixedVia#1495 [net /Mosfet Sheet/MOT_A2] <-> ObstacleArea#19
+          ... and 105 more
+  - 0 potentially fixable violations
+Notice: Freerouting does not modify component placement, board outlines, or fixed items.
+Resolving these 110 unfixable violation(s) is the responsibility of the board author in their EDA tool (e.g. KiCad).
+2026-12-01 00:34:53.255 INFO   [1E66BB\405273] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=4.
+2026-12-01 00:34:53.500 INFO   [1E66BB\405273] Auto-routing stage started on board '8f155daef92d212b3102dc62037718ec' with baseline score 305.56 for 117 unrouted items.
+2026-12-01 00:35:04.193 INFO   Necked retry routed net 'SPI_MISO' at 150.0 um trace width.
+2026-12-01 00:35:05.596 INFO   [1E66BB\405273] Auto-routing pass #1 on board '8f155daef92d212b3102dc62037718ec' was completed in 12.00 seconds with score 734.57 (43 unrouted and 110 violations), using 11.54 CPU seconds and the job allocated 5.84 GB of memory so far.
+2026-12-01 00:35:12.394 INFO   [1E66BB\405273] Auto-routing pass #2 on board 'b4561a42e7c396e2beba00a12163d20b' was completed in 6.72 seconds with score 759.26 (39 unrouted and 110 violations), using 18.41 CPU seconds and the job allocated 10.48 GB of memory so far.
+2026-12-01 00:35:19.020 INFO   [1E66BB\405273] Auto-routing pass #3 on board '811bb89316b44014f350a4bbc2d14f4d' was completed in 6.56 seconds with score 790.12 (34 unrouted and 110 violations), using 25.32 CPU seconds and the job allocated 15.45 GB of memory so far.
+2026-12-01 00:35:26.841 INFO   [1E66BB\405273] Auto-routing pass #4 on board '7343529e6ca0e0db4e38d2629747a69b' was completed in 7.77 seconds with score 796.30 (33 unrouted and 110 violations), using 32.22 CPU seconds and the job allocated 20.43 GB of memory so far.
+2026-12-01 00:35:33.881 INFO   [1E66BB\405273] Auto-routing pass #5 on board 'caaafe302993000fdb10441fd2bd9a03' was completed in 6.97 seconds with score 808.64 (31 unrouted and 110 violations), using 39.13 CPU seconds and the job allocated 25.44 GB of memory so far.
+2026-12-01 00:35:40.616 INFO   [1E66BB\405273] Auto-routing pass #6 on board '75d5eadd657140131d9d62c3fbfd066c' was completed in 6.67 seconds with score 814.81 (30 unrouted and 110 violations), using 46.05 CPU seconds and the job allocated 30.46 GB of memory so far.
+2026-12-01 00:35:47.273 INFO   [1E66BB\405273] Auto-routing pass #7 on board '619e6f04d6438981a433af79b6c12f83' was completed in 6.61 seconds with score 808.64 (31 unrouted and 110 violations), using 52.96 CPU seconds and the job allocated 35.46 GB of memory so far.
+2026-12-01 00:35:54.041 INFO   [1E66BB\405273] Auto-routing pass #8 on board '4caf908350ed509a197e18cd61db773c' was completed in 6.71 seconds with score 820.99 (29 unrouted and 110 violations), using 59.87 CPU seconds and the job allocated 40.47 GB of memory so far.
+2026-12-01 00:36:00.890 INFO   [1E66BB\405273] Auto-routing pass #9 on board 'b7c3ac786e8fed16ded18af4bdd458a9' was completed in 6.80 seconds with score 827.16 (28 unrouted and 110 violations), using 65.79 CPU seconds and the job allocated 44.71 GB of memory so far.
+2026-12-01 00:36:07.671 INFO   [1E66BB\405273] Auto-routing pass #10 on board '5f37ccec2df0abfad6b309ab83463e0f' was completed in 6.73 seconds with score 827.16 (28 unrouted and 110 violations), using 72.70 CPU seconds and the job allocated 49.65 GB of memory so far.
+2026-12-01 00:36:14.383 INFO   [1E66BB\405273] Auto-routing pass #11 on board 'cd0126015f34fc04933391243a11b4ce' was completed in 6.66 seconds with score 827.16 (28 unrouted and 110 violations), using 79.61 CPU seconds and the job allocated 54.60 GB of memory so far.
+2026-12-01 00:36:21.057 INFO   [1E66BB\405273] Auto-routing pass #12 on board 'a3f4b0722f4f46b0b570d1d85e880e21' was completed in 6.62 seconds with score 827.16 (28 unrouted and 110 violations), using 86.52 CPU seconds and the job allocated 59.61 GB of memory so far.
+2026-12-01 00:36:27.857 INFO   [1E66BB\405273] Auto-routing pass #13 on board 'd5192c0319fb14ea374baee489bbf3c3' was completed in 6.75 seconds with score 827.16 (28 unrouted and 110 violations), using 92.45 CPU seconds and the job allocated 63.87 GB of memory so far.
+2026-12-01 00:36:32.311 INFO   [1E66BB\405273] Auto-routing pass #14 on board 'e2a85744373bbca417cc9ba78c31db79' was completed in 4.40 seconds with score 820.99 (29 unrouted and 110 violations), using 97.38 CPU seconds and the job allocated 67.38 GB of memory so far.
+2026-12-01 00:36:39.110 INFO   [1E66BB\405273] Auto-routing pass #15 on board '3208d52cac9d6c9900d8a37b6d716b30' was completed in 6.75 seconds with score 827.16 (28 unrouted and 110 violations), using 104.29 CPU seconds and the job allocated 72.31 GB of memory so far.
+2026-12-01 00:36:45.710 INFO   [1E66BB\405273] Auto-routing pass #16 on board 'bd1e538d3a3cd1a097856b0ccd979d54' was completed in 6.55 seconds with score 827.16 (28 unrouted and 110 violations), using 110.22 CPU seconds and the job allocated 76.68 GB of memory so far.
+2026-12-01 00:36:52.384 INFO   [1E66BB\405273] Auto-routing pass #17 on board '19ac4907caa13597ecd123ca7ea46b98' was completed in 6.62 seconds with score 827.16 (28 unrouted and 110 violations), using 117.12 CPU seconds and the job allocated 81.64 GB of memory so far.
+2026-12-01 00:36:59.101 INFO   [1E66BB\405273] Auto-routing pass #18 on board 'ccb9944a3624d427820f8789d8efc07e' was completed in 6.66 seconds with score 833.33 (27 unrouted and 110 violations), using 124.02 CPU seconds and the job allocated 86.60 GB of memory so far.
+2026-12-01 00:37:05.757 INFO   [1E66BB\405273] Auto-routing pass #19 on board '933fb60081e541138350f0f68da307b2' was completed in 6.60 seconds with score 833.33 (27 unrouted and 110 violations), using 129.95 CPU seconds and the job allocated 90.89 GB of memory so far.
+2026-12-01 00:37:12.385 INFO   [1E66BB\405273] Auto-routing pass #20 on board '469418e3f74f55f2a47ba7a584efd4ab' was completed in 6.58 seconds with score 833.33 (27 unrouted and 110 violations), using 136.85 CPU seconds and the job allocated 95.88 GB of memory so far.
+2026-12-01 00:37:18.978 INFO   [1E66BB\405273] Auto-routing pass #21 on board '96463513f23f2af566abe1ebfa7def87' was completed in 6.54 seconds with score 833.33 (27 unrouted and 110 violations), using 143.77 CPU seconds and the job allocated 100.93 GB of memory so far.
+2026-12-01 00:37:25.632 INFO   [1E66BB\405273] Auto-routing pass #22 on board '4902f50d409ff052ce7543d741fc361b' was completed in 6.61 seconds with score 833.33 (27 unrouted and 110 violations), using 149.69 CPU seconds and the job allocated 105.24 GB of memory so far.
+2026-12-01 00:37:32.183 INFO   [1E66BB\405273] Auto-routing pass #23 on board '74ae8b9a2353468e3e6025efec1d53fe' was completed in 6.50 seconds with score 827.16 (28 unrouted and 110 violations), using 156.60 CPU seconds and the job allocated 110.21 GB of memory so far.
+2026-12-01 00:37:39.051 INFO   [1E66BB\405273] Auto-routing pass #24 on board '933fb60081e541138350f0f68da307b2' was completed in 6.82 seconds with score 833.33 (27 unrouted and 110 violations), using 163.51 CPU seconds and the job allocated 115.16 GB of memory so far.
+2026-12-01 00:37:45.464 INFO   [1E66BB\405273] Auto-routing pass #25 on board '933fb60081e541138350f0f68da307b2' was completed in 6.40 seconds with score 833.33 (27 unrouted and 110 violations), using 169.38 CPU seconds and the job allocated 119.51 GB of memory so far.
+2026-12-01 00:37:51.694 INFO   [1E66BB\405273] Auto-routing pass #26 on board '898527a3b2e3913e68cde71bbd789266' was completed in 6.18 seconds with score 833.33 (27 unrouted and 110 violations), using 175.29 CPU seconds and the job allocated 124.00 GB of memory so far.
+2026-12-01 00:37:57.869 INFO   [1E66BB\405273] Auto-routing pass #27 on board '7f92a7dea9c5963d5a1392836332ee31' was completed in 6.13 seconds with score 833.33 (27 unrouted and 110 violations), using 181.22 CPU seconds and the job allocated 128.53 GB of memory so far.
+2026-12-01 00:38:04.129 INFO   [1E66BB\405273] Auto-routing pass #28 on board 'edb1806779e381dae39b86304feb4815' was completed in 6.21 seconds with score 833.33 (27 unrouted and 110 violations), using 188.14 CPU seconds and the job allocated 133.69 GB of memory so far.
+2026-12-01 00:38:04.149 INFO   [1E66BB\405273] The router's best score (833.33) has not improved by more than 0.5 points since pass #18. Stopping the auto-router after 28 passes (27 items still unconnected).
+The following connections could not be routed -- please review your design (e.g. check pad clearances, trace width rules, and available routing space):
+  Net '/Mosfet Sheet/MOT_B2' (4 unrouted connections):
+    - Q4-2  ->  via
+    - conductionarea  ->  R44-1
+    - conductionarea  ->  C32-1
+    - conductionarea  ->  Q1-3
+  Net '/Mosfet Sheet/MOT_A1' (4 unrouted connections):
+    - via  ->  Q7-2
+    - conductionarea  ->  R45-2
+    - conductionarea  ->  C34-2
+    - conductionarea  ->  Q6-3
+  Net '/Mosfet Sheet/BR_A' (2 unrouted connections):
+    - Q7-3  ->  conductionarea
+    - Q9-3  ->  conductionarea
+  Net '/Mosfet Sheet/BR_B' (2 unrouted connections):
+    - Q4-3  ->  conductionarea
+    - Q5-3  ->  conductionarea
+  Net '/Mosfet Sheet/MOT_A2' (4 unrouted connections):
+    - via  ->  Q9-2
+    - R46-1  ->  conductionarea
+    - C35-1  ->  conductionarea
+    - conductionarea  ->  Q8-3
+  Net '/Mosfet Sheet/MOT_B1' (4 unrouted connections):
+    - Q5-2  ->  via
+    - conductionarea  ->  R43-2
+    - conductionarea  ->  C33-2
+    - Q3-3  ->  conductionarea
+  Net 'GND' (6 unrouted connections):
+    - U5-12  ->  U5-11
+    - U5-21  ->  U5-19
+    - U5-11  ->  U5-6
+    - via  ->  U5-6
+    - via  ->  U5-19
+    - via  ->  U5-30
+  Net 'Net-(U5-VCC)' (1 unrouted connection):
+    - U5-29  ->  via
+2026-12-01 00:38:04.216 INFO   [1E66BB\405273] Start necked: 101 connection(s) of nets that needed the neck before routed at the neck width without a class-width search, 1091 did not route.
+2026-12-01 00:38:04.312 INFO   [1E66BB\405273] Auto-routing stage completed: started with 117 unrouted nets, completed in 191.02 seconds, final score: 833.33 (27 unrouted and 110 violations), using 188.14 total CPU seconds, 133.69 GB total allocated, and 434.3 MB peak heap usage.
+2026-12-01 00:38:04.432 INFO   [1E66BB\405273] Optimization stage started on board 'ee5a2a2f779e6c0006c12d25ffbb8118'. Baseline router score: 833.33, optimizer score: 226.70, incomplete connections: 27, clearance violations: 110.
+2026-12-01 00:38:06.519 INFO   Necked retry routed net '/Mosfet Sheet/BMB2' at 150.0 um trace width.
+2026-12-01 00:38:06.823 INFO   Necked retry routed net '/Mosfet Sheet/BMB2' at 150.0 um trace width.
+2026-12-01 00:38:06.893 INFO   [1E66BB\405273] Stopping optimization pass #1 early after 12 consecutive items could not be improved.
+2026-12-01 00:38:06.996 INFO   [1E66BB\405273] Optimizer pass #1 on board 'ee5a2a2f779e6c0006c12d25ffbb8118' was completed in 2.37 seconds with the score of 226.70 (27 unrouted and 110 violations).
+2026-12-01 00:38:07.046 INFO   [1E66BB\405273] Optimizer pass #1 candidate rejected: OPTIMIZER_SCORE_NOT_IMPROVED. Restoring incumbent (optimizer score 226.70, incomplete connections: 27, clearance violations: 110).
+2026-12-01 00:38:07.173 INFO   [1E66BB\405273] Optimizer pass #1: optimizer score 226.70 -> 226.70 (UNCHANGED, 0.0000%), router score: 833.33, incomplete connections: 27, clearance violations: 110.
+2026-12-01 00:38:08.351 INFO   Necked retry routed net '/Mosfet Sheet/HB2' at 150.0 um trace width.
+2026-12-01 00:38:08.669 INFO   Necked retry routed net '/Mosfet Sheet/HB2' at 150.0 um trace width.
+2026-12-01 00:38:08.803 INFO   Necked retry routed net '/Mosfet Sheet/HB2' at 150.0 um trace width.
+2026-12-01 00:38:08.984 INFO   Necked retry routed net '/Mosfet Sheet/LB2' at 150.0 um trace width.
+2026-12-01 00:38:10.440 INFO   Necked retry routed net '/Mosfet Sheet/LB1' at 150.0 um trace width.
+2026-12-01 00:38:10.641 INFO   Necked retry routed net '/Mosfet Sheet/SRAH' at 150.0 um trace width.
+2026-12-01 00:38:10.727 INFO   Necked retry routed net '/Mosfet Sheet/SRAH' at 150.0 um trace width.
+2026-12-01 00:38:11.026 INFO   Necked retry routed net '/Mosfet Sheet/SRAH' at 150.0 um trace width.
+2026-12-01 00:38:12.465 INFO   Necked retry routed net '/Mosfet Sheet/LB2' at 150.0 um trace width.
+2026-12-01 00:38:12.561 INFO   Necked retry routed net '/Mosfet Sheet/BMB2' at 150.0 um trace width.
+2026-12-01 00:38:12.810 INFO   Necked retry routed net '/Mosfet Sheet/BMB2' at 150.0 um trace width.
+2026-12-01 00:38:13.299 INFO   Necked retry routed net '/Mosfet Sheet/HB2' at 150.0 um trace width.
+2026-12-01 00:38:13.492 INFO   Necked retry routed net '/Mosfet Sheet/HB2' at 150.0 um trace width.
+2026-12-01 00:38:15.032 INFO   Necked retry routed net '/Mosfet Sheet/CB2' at 150.0 um trace width.
+2026-12-01 00:38:15.292 INFO   Necked retry routed net '/Mosfet Sheet/LB1' at 150.0 um trace width.
+2026-12-01 00:38:15.690 INFO   Necked retry routed net 'SPI_MOSI' at 150.0 um trace width.
+2026-12-01 00:38:16.358 INFO   Necked retry routed net '/Mosfet Sheet/LB2' at 150.0 um trace width.
+2026-12-01 00:38:16.619 INFO   Necked retry routed net '/Mosfet Sheet/BMB2' at 150.0 um trace width.
+2026-12-01 00:38:16.958 INFO   Necked retry routed net '/Mosfet Sheet/HB2' at 150.0 um trace width.
+2026-12-01 00:38:17.830 INFO   Necked retry routed net '/Mosfet Sheet/HB2' at 150.0 um trace width.
+2026-12-01 00:38:18.462 INFO   Necked retry routed net '/Mosfet Sheet/CB2' at 150.0 um trace width.
+2026-12-01 00:38:19.303 INFO   Necked retry routed net '/Mosfet Sheet/LB2' at 150.0 um trace width.
+2026-12-01 00:38:20.286 INFO   Necked retry routed net '/Mosfet Sheet/HA1' at 150.0 um trace width.
+2026-12-01 00:38:20.381 INFO   Necked retry routed net '/Mosfet Sheet/BMA1' at 150.0 um trace width.
+2026-12-01 00:38:20.858 INFO   Necked retry routed net '/Mosfet Sheet/LA1' at 150.0 um trace width.
+2026-12-01 00:38:22.494 INFO   Necked retry routed net '/Mosfet Sheet/BMA2' at 150.0 um trace width.
+2026-12-01 00:38:24.974 INFO   Necked retry routed net '/Mosfet Sheet/BMA1' at 150.0 um trace width.
+2026-12-01 00:38:26.347 INFO   Necked retry routed net '/Mosfet Sheet/HA1' at 150.0 um trace width.
+2026-12-01 00:38:28.101 INFO   Necked retry routed net '/Mosfet Sheet/BMA2' at 150.0 um trace width.
+2026-12-01 00:38:38.304 INFO   [1E66BB\405273] Optimizer pass #2 on board 'e8f0102142072000c1625bcb992acc2f' was completed in 31.01 seconds with the score of 228.92 (27 unrouted and 110 violations).
+2026-12-01 00:38:38.374 INFO   [1E66BB\405273] Optimizer pass #2: optimizer score 226.70 -> 228.92 (IMPROVED, 0.9776%), router score: 833.33, incomplete connections: 27, clearance violations: 110.
+2026-12-01 00:38:38.375 INFO   [1E66BB\405273] Stopping optimizer because the improvement in this pass (0.9776%) is below the threshold (2.50%).
+2026-12-01 00:38:38.476 INFO   [1E66BB\405273] Step slide: 0 of 0 tried moves kept in 0 passes, trace length 1912.91 -> 1912.91 mm, bends 246 -> 246, vias 159 -> 159, incomplete connections 27 -> 27, clearance violations 110 -> 110, in 0.07 seconds using 0.07 CPU seconds.
+2026-12-01 00:38:38.512 INFO   [1E66BB\405273] Optimization stage completed:. Baseline router score: 833.33, baseline optimizer score: 226.70, final router score: 833.33, final optimizer score: 228.92, completed in 34.05 seconds, using 82.49 total CPU seconds, 52.22 GB total allocated, and 705.1 MB peak heap usage.
+2026-12-01 00:38:38.520 INFO   [1E66BB\405273] Job '1E66BB\405273' finished with state: COMPLETED (elapsed: 3 minutes 45.62 seconds, finished at UTC: 2026-12-01T00:38:38.519795406Z).
+2026-12-01 00:38:38.561 INFO   Saving output file '/__w/StepperMotorController/StepperMotorController/out/driver.ses' (SES)...
+2026-12-01 00:38:38.562 INFO   Successfully saved output file '/__w/StepperMotorController/StepperMotorController/out/driver.ses' (38507 bytes).
+freerouting exit 0
+locked items before/after SES import: 302/302
+removed router copper on GND/power nets: 0
+cleanup: removed 6 dangling / zero-length router tracks
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+finish: routed 0 [] failed []
+trimmed stub tails: 4
+cleanup: removed 1 dangling / zero-length router tracks
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+finish: routed 0 [] failed []
+saved /__w/StepperMotorController/StepperMotorController/hardware/driver/smc_driver.kicad_pcb
